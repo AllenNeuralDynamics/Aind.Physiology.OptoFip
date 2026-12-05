@@ -1,0 +1,6 @@
+[project]
+name = "aind-physiology-optofip"
+version = "0.1.0"
+description = "Optogenetics and fiber photometry acquisition and hardware control."
+requires-python = ">=3.11"
+dependencies = []

@@ -1,31 +1,127 @@
-# aind-bonsai-template
-A template used for Bonsai projects
+# Optogenetics and Fiber Photometry System Configuration
+
+For OptoFip photometry data acquisition, optogenetic stimulation, and hardware control.
+This draft follows the organization of [Aind.Physiology.Fip](https://github.com/AllenNeuralDynamics/Aind.Physiology.Fip).
+
+## Overview
+
+OptoFip combines Frame-projected Independent Photometry (FIP) with an optogenetic
+stimulation laser. Two rigs are involved: **GreenRig** and **RedRig**.
+Unlike the Fip system's three excitation sources and two emission channels,
+each OptoFip rig uses **two excitation sources, one emission channel, and one
+stimulation laser**. Triggering remains **Teensy-based**, not cuTTLfish-based.
+
+For background, see the [AIND Fiber Photometry Platform](https://www.allenneuraldynamics.org/platforms/fiber-photometry).
+
+## Optical configuration and signal detection
+
+| Rig | Photometry excitation sources | Emission channels | Stimulation sources | Trigger controller |
+|-----|-------------------------------|-------------------|---------------------|--------------------|
+| GreenRig | 2 | 1 (green) | 1 laser | Teensy |
+| RedRig | 2 | 1 (red) | 1 laser | Teensy |
+
+The two excitation sources share the rig's single emission detection path.
+Exact excitation/emission wavelengths, laser wavelengths and powers, camera
+identifiers, Teensy models, serial ports, and pin assignments must be documented
+for each rig before acquisition. These values are not yet defined in this repository.
+
+## Temporal multiplexing
+
+Teensy firmware will synchronize excitation and camera triggers. Stimulation
+timing must be coordinated with photometry acquisition to control optical
+artifacts. Rig-specific timing and laser interlocks must be verified on the
+hardware; the Fip cuTTLfish timing parameters are not applicable here.
 
 ## Repository organization
 
-All workflows should go into `/src`, along with the `Extensions` folder, should your project have one.
+```text
+.bonsai/                    Pinned Bonsai environment and standalone setup
+scripts/deploy.ps1          Combined Python/Bonsai deployment
+deploy.cmd                  One-click Windows deployment entry point
+pyproject.toml              Python project and dependency metadata
+uv.lock                     Reproducible Python dependency resolution
+src/
+  bonsai-workflow/
+    main.bonsai             Entry-point workflow (currently Hello World only)
+  python/                   Main Python source code (reserved)
+  teensy/                   Teensy firmware/sketches (reserved)
+```
 
-## Deployment
+Keep workflow extensions alongside workflows in `src/bonsai-workflow/Extensions`
+when needed. Python acquisition/configuration code and Teensy firmware have not
+yet been added. Deployment creates software environments; it does not flash
+Teensy firmware or configure either rig.
 
-To deploy the Bonsai code, run `./bonsai/setup.cmd`. This small script will download and regenerate the current bonsai environment ([see tutorial for further details.](https://bonsai-rx.org/docs/articles/environments.html)).
-Each time you change a project dependency via the `Package Manager`, the `Bonsai.Config` file will be updated and you can choose to commit these changes.
+## Using the acquisition system
 
----
+### Prerequisites
 
-## Prerequisites
+Install these once on each Windows acquisition PC:
 
-These should only need to be installed once on a fresh new system, and are not required if simply refreshing the install or deploying to a new folder.
+* Windows 10 or 11 with PowerShell and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48).
+* [uv](https://docs.astral.sh/uv/getting-started/installation/) on `PATH` to manage
+  Python (Python 3.11 or newer; uv can provision an interpreter).
+* Internet access to download Bonsai and restore packages from NuGet.
+* [Git for Windows](https://gitforwindows.org/) and
+  [Visual Studio Code](https://code.visualstudio.com/) (recommended).
+* Camera drivers/SDK compatible with the cameras and Bonsai camera packages
+  selected for each rig (for FLIR cameras, the corresponding Spinnaker SDK).
+* [Arduino IDE with Teensy support](https://www.pjrc.com/teensy/td_download.html)
+  for compiling/uploading firmware, plus USB serial access to each Teensy.
 
-- Windows 10 or 11
-- [Visual Studio Code](https://code.visualstudio.com/) (highly recommended for editing code scripts and git commits)
-- [Git for Windows](https://gitforwindows.org/) (highly recommended for cloning and manipulating this repository)
-- [.NET Framework 4.7.2 Developer Pack](https://dotnet.microsoft.com/download/dotnet-framework/thank-you/net472-developer-pack-offline-installer) (required for intellisense when editing code scripts)
-- [Visual C++ Redistributable for Visual Studio 2012](https://www.microsoft.com/en-us/download/details.aspx?id=30679) (native dependency for OpenCV)
+Additional native drivers and redistributables depend on the acquisition
+packages and hardware added later. Follow local laser safety procedures before
+connecting or enabling stimulation hardware.
 
-### Hardware specific:
-- [FTDI CDM Driver 2.12.28](https://www.ftdichip.com/Drivers/CDM/CDM21228_Setup.zip) (serial port drivers for HARP devices)
-- [Spinnaker SDK 1.29.0.5](https://www.flir.co.uk/support/products/spinnaker-sdk/#Downloads) (device drivers for FLIR cameras)
-  - On FLIR website: `Download > archive > 1.29.0.5 > SpinnakerSDK_FULL_1.29.0.5_x64.exe`
-- [NI-DAQmx 19.0](https://www.ni.com/en-gb/support/downloads/drivers/download.ni-daq-mx.html#301173) (drivers for NI-DAQ devices)
+### Installation steps
 
----
+1. Clone this repository.
+2. Double-click `deploy.cmd` at the repository root, or run:
+
+   ```powershell
+   .\deploy.cmd
+   ```
+
+   This synchronizes `.venv` with `uv.lock`, downloads the pinned stable
+   **Bonsai 2.9.3** bootstrapper, verifies its checksum, and restores Bonsai packages.
+   It can be re-run without deleting the Python environment.
+3. For Bonsai-only deployment, double-click `.bonsai/setup.cmd`, or run:
+
+   ```powershell
+   .\.bonsai\setup.cmd
+   ```
+
+   For Python-only setup, run `uv sync --locked` at the repository root.
+
+Both Windows entry points resolve paths relative to their own location, so they
+also work when called from another directory or a checkout path containing spaces.
+
+### Running manually
+
+Open `.bonsai/Bonsai.exe`, then open `src/bonsai-workflow/main.bonsai`.
+The supplied workflow is only a smoke-test placeholder; it does **not** acquire
+photometry data, control a Teensy, or enable a laser.
+
+### Running via CLI
+
+From the repository root:
+
+```powershell
+& ".\.bonsai\Bonsai.exe" ".\src\bonsai-workflow\main.bonsai"
+```
+
+See the [Bonsai CLI documentation](https://bonsai-rx.org/docs/articles/cli.html)
+for `--start` and `--no-editor`. GreenRig/RedRig configuration inputs and
+acquisition controls will be documented when the real workflow is implemented.
+
+## Contributors
+
+Use `uv add <package>` to add Python dependencies and commit both
+`pyproject.toml` and `uv.lock`. Run Python scripts with
+`uv run python src/python/<script>.py` from the repository root.
+
+Use the Bonsai Package Manager to add acquisition packages and commit the
+updated `.bonsai/Bonsai.config`. When upgrading Bonsai itself, also update the
+release version and archive checksum in `.bonsai/setup.ps1`.
+Generated executables, packages, environments, and local data are ignored by
+Git. No automated lint or test suite exists yet.

@@ -11,3 +11,11 @@ Bonsai.exe.WebView2
 *.exe
 *.exe.settings
 *.bonsai.layout
+
+# Python environments and generated files
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+local/
