@@ -1,0 +1,680 @@
+{
+   "object_type": "Instrument",
+   "describedBy": "https://raw.githubusercontent.com/AllenNeuralDynamics/aind-data-schema/main/src/aind_data_schema/core/instrument.py",
+   "schema_version": "2.2.7",
+   "location": "428",
+   "instrument_id": "428_9_C_OptoGreen_20261205",
+   "modification_date": "2026-12-05",
+   "modalities": [
+      {
+         "name": "Fiber photometry",
+         "abbreviation": "fib"
+      }
+   ],
+   "calibrations": null,
+   "coordinate_system": {
+      "object_type": "Coordinate system",
+      "name": "BREGMA_ARI",
+      "origin": "Bregma",
+      "axes": [
+         {
+            "object_type": "Axis",
+            "name": "AP",
+            "direction": "Posterior_to_anterior"
+         },
+         {
+            "object_type": "Axis",
+            "name": "ML",
+            "direction": "Left_to_right"
+         },
+         {
+            "object_type": "Axis",
+            "name": "SI",
+            "direction": "Superior_to_inferior"
+         }
+      ],
+      "axis_unit": "millimeter",
+      "handedness": null
+   },
+   "global_coordinate_system": {
+      "object_type": "Coordinate system",
+      "name": "BREGMA_ARI",
+      "origin": "Bregma",
+      "axes": [
+         {
+            "object_type": "Axis",
+            "name": "AP",
+            "direction": "Posterior_to_anterior"
+         },
+         {
+            "object_type": "Axis",
+            "name": "ML",
+            "direction": "Left_to_right"
+         },
+         {
+            "object_type": "Axis",
+            "name": "SI",
+            "direction": "Superior_to_inferior"
+         }
+      ],
+      "axis_unit": "millimeter",
+      "handedness": null
+   },
+   "temperature_control": null,
+   "notes": null,
+   "connections": [
+      {
+         "object_type": "Connection",
+         "source_device": "638nm Laser",
+         "source_port": null,
+         "target_device": "638nm Laser fiber",
+         "target_port": null,
+         "send_and_receive": false
+      },
+      {
+         "object_type": "Connection",
+         "source_device": "638nm Laser fiber",
+         "source_port": null,
+         "target_device": "Bundle Branching Fiber-optic Patch Cord",
+         "target_port": "1",
+         "send_and_receive": false
+      }
+   ],
+   "components": [
+      {
+         "object_type": "Camera assembly",
+         "relative_position": [
+            "Right"
+         ],
+         "coordinate_system": null,
+         "local_coordinate_system": null,
+         "transform": null,
+         "name": "BehaviorVideography_FaceSide",
+         "target": "Face",
+         "camera": {
+            "object_type": "Camera",
+            "name": "Side face camera",
+            "serial_number": "23347793",
+            "manufacturer": {
+               "name": "Teledyne FLIR",
+               "abbreviation": "FLIR",
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "01j1gwp17"
+            },
+            "model": "BFS-U3-04S2M",
+            "additional_settings": null,
+            "notes": null,
+            "detector_type": "Camera",
+            "data_interface": "USB",
+            "cooling": "Air",
+            "frame_rate": "120",
+            "frame_rate_unit": "hertz",
+            "immersion": null,
+            "chroma": "Monochrome",
+            "sensor_width": 720,
+            "sensor_height": 540,
+            "size_unit": "pixel",
+            "sensor_format": null,
+            "sensor_format_unit": null,
+            "bit_depth": null,
+            "bin_mode": "Additive",
+            "bin_width": null,
+            "bin_height": null,
+            "bin_unit": "pixel",
+            "gain": null,
+            "crop_offset_x": null,
+            "crop_offset_y": null,
+            "crop_width": null,
+            "crop_height": null,
+            "crop_unit": "pixel",
+            "recording_software": {
+               "object_type": "Software",
+               "name": "Bonsai",
+               "version": "2.5"
+            },
+            "driver": null,
+            "driver_version": null
+         },
+         "lens": {
+            "object_type": "Lens",
+            "name": "Behavior Video Lens Face Side",
+            "serial_number": null,
+            "manufacturer": {
+               "name": "Fujinon",
+               "abbreviation": null,
+               "registry": null,
+               "registry_identifier": null
+            },
+            "model": "CF16ZA-1S",
+            "additional_settings": null,
+            "notes": "Focal length 16 mm"
+         },
+         "filter": null
+      },
+      {
+         "object_type": "Camera assembly",
+         "relative_position": [
+            "Anterior",
+            "Inferior",
+            "Right"
+         ],
+         "coordinate_system": null,
+         "local_coordinate_system": null,
+         "transform": null,
+         "name": "BehaviorVideography_FaceBottom",
+         "target": "Face",
+         "camera": {
+            "object_type": "Camera",
+            "name": "Bottom face Camera",
+            "serial_number": "23350942",
+            "manufacturer": {
+               "name": "Teledyne FLIR",
+               "abbreviation": "FLIR",
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "01j1gwp17"
+            },
+            "model": "BFS-U3-04S2M",
+            "additional_settings": null,
+            "notes": null,
+            "detector_type": "Camera",
+            "data_interface": "USB",
+            "cooling": "Air",
+            "frame_rate": "120",
+            "frame_rate_unit": "hertz",
+            "immersion": null,
+            "chroma": "Monochrome",
+            "sensor_width": 720,
+            "sensor_height": 540,
+            "size_unit": "pixel",
+            "sensor_format": null,
+            "sensor_format_unit": null,
+            "bit_depth": null,
+            "bin_mode": "Additive",
+            "bin_width": null,
+            "bin_height": null,
+            "bin_unit": "pixel",
+            "gain": null,
+            "crop_offset_x": null,
+            "crop_offset_y": null,
+            "crop_width": null,
+            "crop_height": null,
+            "crop_unit": "pixel",
+            "recording_software": {
+               "object_type": "Software",
+               "name": "Bonsai",
+               "version": "2.5"
+            },
+            "driver": null,
+            "driver_version": null
+         },
+         "lens": {
+            "object_type": "Lens",
+            "name": "Behavior Video Lens Bottom of face",
+            "serial_number": null,
+            "manufacturer": {
+               "name": "Kowa",
+               "abbreviation": null,
+               "registry": "Research Organization Registry (ROR)",
+               "registry_identifier": "03zbwg482"
+            },
+            "model": "LM25HC",
+            "additional_settings": null,
+            "notes": "Focal length 25 mm"
+         },
+         "filter": null
+      },
+      {
+         "object_type": "Fiber patch cord",
+         "name": "Bundle Branching Fiber-optic Patch Cord",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Doric",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "059n53q30"
+         },
+         "model": "BBP(4)_200/220/900-0.37_Custom_FCM-4xMF1.25",
+         "additional_settings": null,
+         "notes": null,
+         "core_diameter": "200",
+         "numerical_aperture": "0.37",
+         "photobleaching_date": null
+      },
+      {
+         "object_type": "Light emitting diode",
+         "name": "470nm LED",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Thorlabs",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04gsnvb07"
+         },
+         "model": "M470F3",
+         "additional_settings": null,
+         "notes": null,
+         "wavelength": 470,
+         "wavelength_unit": "nanometer",
+         "bandwidth": null,
+         "bandwidth_unit": null
+      },
+      {
+         "object_type": "Light emitting diode",
+         "name": "415nm LED",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Thorlabs",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04gsnvb07"
+         },
+         "model": "M415F3",
+         "additional_settings": null,
+         "notes": null,
+         "wavelength": 415,
+         "wavelength_unit": "nanometer",
+         "bandwidth": null,
+         "bandwidth_unit": null
+      },
+      {
+         "object_type": "Laser",
+         "name": "638nm Laser",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Oxxius",
+            "abbreviation": null,
+            "registry": null,
+            "registry_identifier": null
+         },
+         "model": "LBX-638-1100-HPE-PPA",
+         "additional_settings": null,
+         "notes": null,
+         "wavelength": 638,
+         "wavelength_unit": "nanometer",
+         "coupling": "Multi-mode fiber",
+         "coupling_efficiency": null,
+         "coupling_efficiency_unit": "percent"
+      },
+      {
+         "object_type": "Fiber patch cord",
+         "name": "638nm Laser fiber",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Oxxius",
+            "abbreviation": null,
+            "registry": null,
+            "registry_identifier": null
+         },
+         "model": "ACX-FCMM-AR50",
+         "additional_settings": null,
+         "notes": "Multimode fiber from the 638nm laser head; output goes to fiber 1 (0-indexed) of the bundle patch cord",
+         "core_diameter": "50",
+         "numerical_aperture": "0.22",
+         "photobleaching_date": null
+      },
+      {
+         "object_type": "Detector",
+         "name": "Green CMOS",
+         "serial_number": "23235878",
+         "manufacturer": {
+            "name": "Teledyne FLIR",
+            "abbreviation": "FLIR",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "01j1gwp17"
+         },
+         "model": "BFS-U3-20S40M",
+         "additional_settings": null,
+         "notes": null,
+         "detector_type": "Camera",
+         "data_interface": "USB",
+         "cooling": "Air",
+         "frame_rate": null,
+         "frame_rate_unit": null,
+         "immersion": "air",
+         "chroma": "Monochrome",
+         "sensor_width": null,
+         "sensor_height": null,
+         "size_unit": "pixel",
+         "sensor_format": null,
+         "sensor_format_unit": null,
+         "bit_depth": 16,
+         "bin_mode": "Additive",
+         "bin_width": 4,
+         "bin_height": 4,
+         "bin_unit": "pixel",
+         "gain": "2",
+         "crop_offset_x": 0,
+         "crop_offset_y": 0,
+         "crop_width": 200,
+         "crop_height": 200,
+         "crop_unit": "pixel",
+         "recording_software": null,
+         "driver": null,
+         "driver_version": null
+      },
+      {
+         "object_type": "Objective",
+         "name": "Objective",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Nikon",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "0280y9h11"
+         },
+         "model": "N20X-PF",
+         "additional_settings": null,
+         "notes": "Nikon CFI Plan Fluor 20X (Thorlabs part N20X-PF)",
+         "numerical_aperture": "0.5",
+         "magnification": "20",
+         "immersion": "air",
+         "objective_type": null
+      },
+      {
+         "object_type": "Filter",
+         "name": "Collection filter",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Semrock",
+            "abbreviation": null,
+            "registry": null,
+            "registry_identifier": null
+         },
+         "model": "FF01-525/45-25",
+         "additional_settings": null,
+         "notes": null,
+         "filter_type": "Band pass",
+         "cut_off_wavelength": null,
+         "cut_on_wavelength": null,
+         "center_wavelength": 525,
+         "wavelength_unit": "nanometer"
+      },
+      {
+         "object_type": "Filter",
+         "name": "Main dichroic",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Chroma",
+            "abbreviation": null,
+            "registry": null,
+            "registry_identifier": null
+         },
+         "model": "ZT530/55dcbp-UF1",
+         "additional_settings": null,
+         "notes": "Dichroic bandpass beamsplitter; transmits 530/55 nm emission band",
+         "filter_type": "Dichroic",
+         "cut_off_wavelength": null,
+         "cut_on_wavelength": null,
+         "center_wavelength": 530,
+         "wavelength_unit": "nanometer"
+      },
+      {
+         "object_type": "Filter",
+         "name": "Excitation filter 410nm",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Thorlabs",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04gsnvb07"
+         },
+         "model": "FB410-10",
+         "additional_settings": null,
+         "notes": null,
+         "filter_type": "Band pass",
+         "cut_off_wavelength": null,
+         "cut_on_wavelength": null,
+         "center_wavelength": 410,
+         "wavelength_unit": "nanometer"
+      },
+      {
+         "object_type": "Filter",
+         "name": "Excitation filter 470nm",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Thorlabs",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "04gsnvb07"
+         },
+         "model": "FB470-10",
+         "additional_settings": null,
+         "notes": null,
+         "filter_type": "Band pass",
+         "cut_off_wavelength": null,
+         "cut_on_wavelength": null,
+         "center_wavelength": 470,
+         "wavelength_unit": "nanometer"
+      },
+      {
+         "object_type": "Filter",
+         "name": "450 Dichroic Longpass Filter",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Edmund Optics",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "01j1gwp17"
+         },
+         "model": "#69-898",
+         "additional_settings": null,
+         "notes": null,
+         "filter_type": "Dichroic",
+         "cut_off_wavelength": 450,
+         "cut_on_wavelength": null,
+         "center_wavelength": null,
+         "wavelength_unit": "nanometer"
+      },
+      {
+         "object_type": "Filter",
+         "name": "500 Dichroic Longpass Filter",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Edmund Optics",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "01j1gwp17"
+         },
+         "model": "#69-899",
+         "additional_settings": null,
+         "notes": null,
+         "filter_type": "Dichroic",
+         "cut_off_wavelength": 500,
+         "cut_on_wavelength": null,
+         "center_wavelength": null,
+         "wavelength_unit": "nanometer"
+      },
+      {
+         "object_type": "Lens",
+         "name": "Image focusing lens",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Computar",
+            "abbreviation": null,
+            "registry": null,
+            "registry_identifier": null
+         },
+         "model": "M5018-MP2",
+         "additional_settings": null,
+         "notes": "50 mm C-mount lens"
+      },
+      {
+         "object_type": "Harp device",
+         "name": "Harp Behavior",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Open Ephys Production Site",
+            "abbreviation": "OEPS",
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "007rkz355"
+         },
+         "model": null,
+         "additional_settings": null,
+         "notes": null,
+         "data_interface": "USB",
+         "channels": [
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "DO0",
+               "channel_type": "Digital Output",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            },
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "DO1",
+               "channel_type": "Digital Output",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            },
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "DI0",
+               "channel_type": "Digital Input",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            },
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "DI1",
+               "channel_type": "Digital Input",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            },
+            {
+               "object_type": "DAQ channel",
+               "channel_name": "DI3",
+               "channel_type": "Digital Input",
+               "port": null,
+               "channel_index": null,
+               "sample_rate": null,
+               "sample_rate_unit": null,
+               "event_based_sampling": null
+            }
+         ],
+         "firmware_version": null,
+         "hardware_version": null,
+         "harp_device_type": {
+            "whoami": 1216,
+            "name": "Behavior"
+         },
+         "core_version": null,
+         "tag_version": null,
+         "is_clock_generator": false
+      },
+      {
+         "object_type": "Lick spout assembly",
+         "name": "Lick spout assembly",
+         "lick_spouts": [
+            {
+               "object_type": "Lick spout",
+               "name": "Left spout",
+               "serial_number": null,
+               "manufacturer": null,
+               "model": null,
+               "additional_settings": null,
+               "notes": null,
+               "spout_diameter": "1.2",
+               "spout_diameter_unit": "millimeter",
+               "solenoid_valve": {
+                  "object_type": "Device",
+                  "name": "Solenoid Left",
+                  "serial_number": null,
+                  "manufacturer": null,
+                  "model": null,
+                  "additional_settings": null,
+                  "notes": null
+               },
+               "lick_sensor": {
+                  "object_type": "Device",
+                  "name": "Lick-o-meter Left",
+                  "serial_number": null,
+                  "manufacturer": null,
+                  "model": null,
+                  "additional_settings": null,
+                  "notes": null
+               },
+               "lick_sensor_type": null
+            },
+            {
+               "object_type": "Lick spout",
+               "name": "Right spout",
+               "serial_number": null,
+               "manufacturer": null,
+               "model": null,
+               "additional_settings": null,
+               "notes": null,
+               "spout_diameter": "1.2",
+               "spout_diameter_unit": "millimeter",
+               "solenoid_valve": {
+                  "object_type": "Device",
+                  "name": "Solenoid Right",
+                  "serial_number": null,
+                  "manufacturer": null,
+                  "model": null,
+                  "additional_settings": null,
+                  "notes": null
+               },
+               "lick_sensor": {
+                  "object_type": "Device",
+                  "name": "Lick-o-meter Right",
+                  "serial_number": null,
+                  "manufacturer": null,
+                  "model": null,
+                  "additional_settings": null,
+                  "notes": null
+               },
+               "lick_sensor_type": null
+            }
+         ],
+         "motorized_stage": null
+      },
+      {
+         "object_type": "Device",
+         "name": "Photometry Clock",
+         "serial_number": null,
+         "manufacturer": null,
+         "model": null,
+         "additional_settings": null,
+         "notes": null
+      },
+      {
+         "object_type": "Disc",
+         "name": "mouse_disc",
+         "serial_number": null,
+         "manufacturer": null,
+         "model": null,
+         "additional_settings": null,
+         "notes": null,
+         "radius": "8.5",
+         "radius_unit": "centimeter",
+         "output": null,
+         "encoder": null,
+         "decoder": null,
+         "encoder_firmware": null,
+         "surface_material": null
+      },
+      {
+         "object_type": "Computer",
+         "name": "DT902213",
+         "serial_number": null,
+         "manufacturer": null,
+         "model": null,
+         "additional_settings": null,
+         "notes": null,
+         "operating_system": null
+      }
+   ]
+}
