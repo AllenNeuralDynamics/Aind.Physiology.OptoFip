@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal, Optional
 
 import yaml
 from pydantic import BaseModel, Field, field_validator
@@ -22,6 +23,30 @@ class TeensySettings(BaseModel):
     code_url: str
     code_name: str
     code_version: str = "unversioned"
+
+
+class ModeSettings(BaseModel):
+    """One entry of the GUI mode dropdown = one Teensy command letter."""
+
+    name: str                       # shown in the dropdown
+    command: str                    # Teensy command letter, e.g. "p"
+    pulse_width: Literal["none", "optional", "required"] = "none"
+    default_pulse_width_us: Optional[int] = None
+    min_pulse_width_us: int = 1
+    max_pulse_width_us: int = 1_000_000
+
+    def build_command(self, pulse_width_us: Optional[int] = None) -> str:
+        """'p' + 15000 -> 'p 15000'. Raises ValueError for an invalid pulse width."""
+        if self.pulse_width == "none" or pulse_width_us is None:
+            if self.pulse_width == "required":
+                raise ValueError(f"{self.name}: pulse width is required")
+            return self.command
+        if not self.min_pulse_width_us <= pulse_width_us <= self.max_pulse_width_us:
+            raise ValueError(
+                f"{self.name}: pulse width {pulse_width_us} us is outside "
+                f"{self.min_pulse_width_us}-{self.max_pulse_width_us} us"
+            )
+        return f"{self.command} {int(pulse_width_us)}"
 
 
 class RigSettings(BaseModel):
@@ -58,7 +83,7 @@ class AppConfig(BaseModel):
     patch_cord: str
     rois: list[str]
     implant_fibers: list[str]
-    modes: dict[str, str] = Field(min_length=1)
+    modes: list[ModeSettings] = Field(min_length=1)
     experimenters: list[str] = []
     acquisition_type: str
     weight_unit: str = "gram"
@@ -74,6 +99,13 @@ class AppConfig(BaseModel):
 
 REPO_ROOT = Path(__file__).resolve().parents[3]  # src/python/aind_physiology_optofip -> repo root
 DEFAULT_CONFIG = REPO_ROOT / "config.yaml"
+
+
+def mode_by_name(cfg: "AppConfig", name: str) -> ModeSettings:
+    for m in cfg.modes:
+        if m.name == name:
+            return m
+    raise KeyError(name)
 
 
 def load_config(path: str | Path = DEFAULT_CONFIG) -> AppConfig:

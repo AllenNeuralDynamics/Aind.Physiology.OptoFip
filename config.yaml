@@ -48,10 +48,17 @@ patch_cord: Bundle Branching Fiber-optic Patch Cord
 rois: [ROI0, ROI1, ROI2, ROI3]
 implant_fibers: [Fiber 0, Fiber 1, Fiber 2, Fiber 3]
 
-# Display name -> serial command sent to the Teensy
+# GUI mode dropdown. Sent to the Teensy as "<command>" or "<command> <pulse width in us>".
+# pulse_width: none | optional | required  (enables the pulse width input in the GUI)
+# TODO: complete from the Teensy sketch (src/teensy)
 modes:
-  1-40Hz sequence: "n"
-  Screening: "p 15000"
+  - name: 1-40Hz sequence
+    command: "n"
+    pulse_width: optional        # Teensy replies "without pulsewidth value" when omitted
+  - name: Screening
+    command: "p"
+    pulse_width: required
+    default_pulse_width_us: 15000
 
 experimenters:
   - TODO Name
