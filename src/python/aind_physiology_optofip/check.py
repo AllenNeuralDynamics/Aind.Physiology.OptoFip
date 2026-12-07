@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import sys
 
+import os
 import re
+import shutil
 from pathlib import Path
 
 from .config import load_config
@@ -28,6 +30,17 @@ from .instrument_loader import InstrumentError
 from .rig import RigError, list_teensy_ports, load_rig
 
 
+def spinnaker_sdk_dir() -> str | None:
+    """Folder of an installed FLIR/Teledyne Spinnaker SDK (Windows), if any."""
+    roots = [os.environ.get("ProgramFiles", r"C:\Program Files")]
+    for root in roots:
+        for vendor in ("Teledyne", "FLIR Systems", "Teledyne FLIR"):
+            d = Path(root) / vendor / "Spinnaker"
+            if d.is_dir():
+                return str(d)
+    return None
+
+
 def main() -> int:
     cfg = load_config()
     ok = True
@@ -39,6 +52,15 @@ def main() -> int:
         if missing:
             ok = False
             print(f"  MISSING in .bonsai/Bonsai.config (needed by the workflow): {', '.join(missing)}")
+    ffmpeg = shutil.which("ffmpeg")
+    print(f"ffmpeg (needed by Bonsai.FFmpeg): {ffmpeg or 'NOT FOUND on PATH'}")
+    if not ffmpeg:
+        ok = False
+    if sys.platform == "win32":
+        sdk = spinnaker_sdk_dir()
+        print(f"Spinnaker SDK 4.x (needed by Bonsai.Spinnaker 0.11): {sdk or 'NOT FOUND'}")
+        if not sdk:
+            ok = False
     teensies = list_teensy_ports()
     print("Teensy boards connected: " + (", ".join(f"{d} (USB serial {s})" for d, s in teensies) or "none"))
     for name in cfg.rigs:

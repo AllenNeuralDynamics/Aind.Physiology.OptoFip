@@ -6,7 +6,7 @@ timezone: America/Los_Angeles
 
 bonsai:
   executable: .bonsai/Bonsai.exe        # created by deploy.cmd
-  workflow: src/bonsai-workflow/FIP_StimIntegrated_opto_green_dev.bonsai
+  workflow: src/bonsai-workflow/main.bonsai
   root_path_property: RootPath          # the GUI passes -p:RootPath=<session folder>
   camera_serial_property: FipCameraSerial  # -p:FipCameraSerial=<serial_number of the rig's detector in instrument.json>
   roi_file_property: RoiFile            # -p:RoiFile=<rig's roi_file>; Bonsai reads it at start and saves edits back

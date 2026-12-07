@@ -356,8 +356,8 @@ Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="p1:CreateMessage">
               <harp:MessageType>Write</harp:MessageType>
-              <harp:Payload xsi:type="p1:CreatePlaySoundOrFrequencyPayload">
-                <p1:PlaySoundOrFrequency>11</p1:PlaySoundOrFrequency>
+              <harp:Payload xsi:type="p1:CreateStartPayload">
+                <p1:Start>11</p1:Start>
               </harp:Payload>
             </Expression>
             <Expression xsi:type="MulticastSubject">
@@ -458,8 +458,8 @@ Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="p1:CreateMessage">
               <harp:MessageType>Write</harp:MessageType>
-              <harp:Payload xsi:type="p1:CreatePlaySoundOrFrequencyPayload">
-                <p1:PlaySoundOrFrequency>12</p1:PlaySoundOrFrequency>
+              <harp:Payload xsi:type="p1:CreateStartPayload">
+                <p1:Start>12</p1:Start>
               </harp:Payload>
             </Expression>
             <Expression xsi:type="MulticastSubject">
@@ -560,8 +560,8 @@ Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="p1:CreateMessage">
               <harp:MessageType>Write</harp:MessageType>
-              <harp:Payload xsi:type="p1:CreatePlaySoundOrFrequencyPayload">
-                <p1:PlaySoundOrFrequency>13</p1:PlaySoundOrFrequency>
+              <harp:Payload xsi:type="p1:CreateStartPayload">
+                <p1:Start>13</p1:Start>
               </harp:Payload>
             </Expression>
             <Expression xsi:type="MulticastSubject">
@@ -662,8 +662,8 @@ Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="p1:CreateMessage">
               <harp:MessageType>Write</harp:MessageType>
-              <harp:Payload xsi:type="p1:CreatePlaySoundOrFrequencyPayload">
-                <p1:PlaySoundOrFrequency>14</p1:PlaySoundOrFrequency>
+              <harp:Payload xsi:type="p1:CreateStartPayload">
+                <p1:Start>14</p1:Start>
               </harp:Payload>
             </Expression>
             <Expression xsi:type="MulticastSubject">
