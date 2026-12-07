@@ -230,9 +230,16 @@ class SessionRunner:
             finally:
                 self.teensy = None
         if self.bonsai:
-            self._status("Stopping Bonsai")
+            self._status("Stopping Bonsai (closing video and CSV files)…")
             try:
-                self.bonsai.stop(wait_s=self.cfg.bonsai.stop_wait_s)
+                code = self.bonsai.stop(wait_s=self.cfg.bonsai.stop_wait_s)
+                if self.record and self.bonsai.graceful is False:
+                    self.record.warnings.append(
+                        f"Bonsai did not exit within {self.cfg.bonsai.stop_wait_s} s after /stop and was "
+                        "terminated; the last frames/rows of the files may be missing"
+                    )
+                elif self.record and code not in (0, None):
+                    self.record.warnings.append(f"Bonsai exited with code {code} (see behavior/bonsai_log.txt)")
             finally:
                 self.bonsai = None
 

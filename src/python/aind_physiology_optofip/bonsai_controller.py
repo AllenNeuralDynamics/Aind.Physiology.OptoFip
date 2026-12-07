@@ -1,8 +1,9 @@
 """Start and stop the Bonsai workflow as a child process.
 
 start(): Bonsai.exe <workflow> --start --no-editor -p:Name=Value ...
-stop():  send OSC /stop (lets the workflow close its files), wait, then terminate.
-         If the workflow does not listen for OSC yet, the process is simply terminated.
+stop():  send OSC /stop. The workflow then ends every top-level group with TakeUntil
+         (closing CSV/video files) and Bonsai exits by itself. Only if it is still running
+         after wait_s is the process terminated; `graceful` tells which happened.
 """
 
 from __future__ import annotations
@@ -37,6 +38,7 @@ class BonsaiController:
         self.log_path = Path(log_path) if log_path else None
         self._proc: Optional[subprocess.Popen] = None
         self._log_file = None
+        self.graceful: Optional[bool] = None  # result of the last stop()
 
     def build_command(self, properties: dict[str, object] | None = None) -> list[str]:
         cmd = [str(self.executable), str(self.workflow), "--start"]
@@ -78,11 +80,14 @@ class BonsaiController:
         """Graceful stop if possible; returns the exit code (None if it was not running)."""
         if self._proc is None:
             return None
+        self.graceful = not self.running  # already gone: nothing to stop
         if self.running:
             self.send_osc("/stop", 1)
             try:
-                self._proc.wait(timeout=wait_s)  # workflow may exit on its own after /stop
+                self._proc.wait(timeout=wait_s)  # workflow closes its files and exits
+                self.graceful = True
             except subprocess.TimeoutExpired:
+                self.graceful = False
                 self._proc.terminate()
                 try:
                     self._proc.wait(timeout=kill_timeout_s)

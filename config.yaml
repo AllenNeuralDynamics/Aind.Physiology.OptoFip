@@ -11,7 +11,8 @@ bonsai:
   camera_serial_property: FipCameraSerial  # -p:FipCameraSerial=<serial_number of the rig's detector in instrument.json>
   roi_file_property: RoiFile            # -p:RoiFile=<rig's roi_file>; Bonsai reads it at start and saves edits back
   start_wait_s: 5.0       # wait after launching Bonsai before sending the Teensy command
-  stop_wait_s: 2.0        # wait after OSC /stop before terminating Bonsai
+  stop_wait_s: 20.0       # after OSC /stop the workflow closes its files and exits; terminate only after this
+  # The workflow listens for /stop on UDP 2323 (CreateUdpClient "OptoFipControl"); keep osc_port at 2323.
 
 teensy:
   stop_command: "s"

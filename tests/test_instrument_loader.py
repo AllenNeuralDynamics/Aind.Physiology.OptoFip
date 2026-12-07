@@ -31,3 +31,14 @@ def test_copy_to_session(tmp_path):
     assert dest.name == "instrument.json"
     assert dest.read_bytes() == t.path.read_bytes()
 
+
+
+def test_bonsai_config_check(tmp_path):
+    from aind_physiology_optofip.check import missing_bonsai_packages
+
+    cfg = load_config()
+    missing = missing_bonsai_packages(cfg.bonsai.workflow, tmp_path / "none.config")
+    assert "Bonsai.Osc" in missing and "Bonsai.Spinnaker" in missing and "Bonsai.Core" not in missing
+    conf = tmp_path / "Bonsai.config"
+    conf.write_text("".join(f'<Package id="{m}" version="1.0.0" />' for m in missing))
+    assert missing_bonsai_packages(cfg.bonsai.workflow, conf) == []

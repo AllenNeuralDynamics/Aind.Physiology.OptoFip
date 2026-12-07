@@ -8,7 +8,22 @@ from __future__ import annotations
 
 import sys
 
+import re
+from pathlib import Path
+
 from .config import load_config
+
+# assemblies that ship inside another package or with .NET
+_BUILTIN = {"mscorlib", "System", "Bonsai.Core", "OpenCV.Net"}
+
+
+def missing_bonsai_packages(workflow: Path, bonsai_config: Path) -> list[str]:
+    """Assemblies the workflow references (xmlns ...;assembly=X) that Bonsai.config does not install."""
+    wf = workflow.read_text(encoding="utf-8-sig")
+    needed = set(re.findall(r'xmlns:\w+="clr-namespace:[^;"]+;assembly=([^"]+)"', wf)) - _BUILTIN
+    cfg = bonsai_config.read_text(encoding="utf-8-sig") if bonsai_config.exists() else ""
+    installed = set(re.findall(r'<Package id="([^"]+)"', cfg))
+    return sorted(a for a in needed if a not in installed)
 from .instrument_loader import InstrumentError
 from .rig import RigError, list_teensy_ports, load_rig
 
@@ -19,6 +34,11 @@ def main() -> int:
     print(f"config: {cfg.base_dir / 'config.yaml'}")
     print(f"bonsai: {cfg.bonsai.executable} ({'found' if cfg.bonsai.executable.exists() else 'NOT FOUND'})")
     print(f"workflow: {cfg.bonsai.workflow} ({'found' if cfg.bonsai.workflow.exists() else 'NOT FOUND'})")
+    if cfg.bonsai.workflow.exists():
+        missing = missing_bonsai_packages(cfg.bonsai.workflow, cfg.base_dir / ".bonsai" / "Bonsai.config")
+        if missing:
+            ok = False
+            print(f"  MISSING in .bonsai/Bonsai.config (needed by the workflow): {', '.join(missing)}")
     teensies = list_teensy_ports()
     print("Teensy boards connected: " + (", ".join(f"{d} (USB serial {s})" for d, s in teensies) or "none"))
     for name in cfg.rigs:

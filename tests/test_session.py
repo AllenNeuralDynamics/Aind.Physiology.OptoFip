@@ -77,6 +77,7 @@ def test_full_session(tmp_path):
     assert epoch.code.parameters.number_pulse_trains == [20]
     assert float(epoch.configurations[0].power) == 5.0
     assert "all good" in acq.notes
+    assert "terminated" not in acq.notes  # fake Bonsai exited by itself after /stop
 
 
 def test_wrong_firmware_aborts(tmp_path):

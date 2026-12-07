@@ -91,6 +91,7 @@ def test_bonsai_graceful_stop_via_osc(tmp_path):
     time.sleep(1.0)
     assert b.running
     assert b.stop(wait_s=3) == 0
+    assert b.graceful is True
     text = log.read_text()
     assert "-p:SessionPath=D:/data/x" in text and "--no-editor" in text and "stopped by OSC" in text
 
@@ -104,3 +105,4 @@ def test_bonsai_terminated_when_osc_ignored(tmp_path):
     t0 = time.monotonic()
     b.stop(wait_s=0.5)
     assert not b.running and time.monotonic() - t0 < 3
+    assert b.graceful is False
