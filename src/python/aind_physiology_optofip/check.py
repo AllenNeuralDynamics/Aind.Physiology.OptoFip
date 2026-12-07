@@ -58,7 +58,7 @@ def main() -> int:
         ok = False
     if sys.platform == "win32":
         sdk = spinnaker_sdk_dir()
-        print(f"Spinnaker SDK 4.x (needed by Bonsai.Spinnaker 0.11): {sdk or 'NOT FOUND'}")
+        print(f"Spinnaker SDK 1.29 (needed by Bonsai.Spinnaker 0.7.1): {sdk or 'NOT FOUND'}")
         if not sdk:
             ok = False
     teensies = list_teensy_ports()

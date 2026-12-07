@@ -67,7 +67,7 @@ Install these once on each Windows acquisition PC:
 * [uv](https://docs.astral.sh/uv/getting-started/installation/) on `PATH`
   (Python 3.11 or newer; uv can provision an interpreter).
 * Internet access on the first deployment (Bonsai and its packages are downloaded).
-* **FLIR/Teledyne Spinnaker SDK 4.x** (required by Bonsai.Spinnaker 0.11).
+* **FLIR Spinnaker SDK 1.29.0.5** (required by Bonsai.Spinnaker 0.7.1).
 * **FFmpeg** on `PATH` (required by Bonsai.FFmpeg for the behavior videos).
 * [Arduino IDE with Teensy support](https://www.pjrc.com/teensy/td_download.html)
   to flash the Teensy sketch.
@@ -133,8 +133,11 @@ Send OSC `/stop` (int) to UDP port 2323 to stop it cleanly.
 ## Bonsai packages
 
 `.bonsai/Bonsai.config` pins Bonsai and its standard packages to the latest stable releases
-(December 2026): Bonsai 2.9.3 suite, Bonsai.Osc 2.9.3, Bonsai.Scripting.Expressions 2.10.0,
-Bonsai.Spinnaker 0.11.0 and Bonsai.FFmpeg 0.2.0.
+(December 2026): Bonsai 2.9.3 suite, Bonsai.Osc 2.9.3, Bonsai.Scripting.Expressions 2.10.0
+and Bonsai.FFmpeg 0.2.0.
+
+Bonsai.Spinnaker stays at **0.7.1**, the release for Spinnaker SDK 1.29.0.5 used on the rigs
+(0.8 and later require SDK 4.x).
 
 Harp packages are kept at the versions the workflow was built with: Bonsai.Harp 3.6.0,
 Bonsai.Harp.Design 3.5.0, Harp.Behavior 0.1.0, Harp.SoundCard 0.1.0 and Bonsai.Harp.CF 1.6.0.
