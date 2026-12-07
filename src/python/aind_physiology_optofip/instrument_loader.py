@@ -73,6 +73,16 @@ class InstrumentTemplate:
             )
         return found[0]
 
+    def serial_number(self, device_name: str) -> str:
+        """serial_number of a named device (e.g. the FIP CMOS passed to Bonsai)."""
+        for c in self.raw.get("components", []):
+            if c.get("name") == device_name:
+                sn = c.get("serial_number")
+                if not sn:
+                    raise InstrumentError(f"{self.path.name}: '{device_name}' has no serial_number")
+                return str(sn)
+        raise InstrumentError(f"{self.path.name}: no component named '{device_name}'")
+
     def missing_devices(self, names: list[str]) -> list[str]:
         known = self.all_device_names()
         return [n for n in names if n not in known]

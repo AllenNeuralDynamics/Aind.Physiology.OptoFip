@@ -1736,10 +1736,8 @@ Item2 as HarpTS)</scr:Expression>
         <Name>Photometry</Name>
         <Workflow>
           <Nodes>
-            <Expression xsi:type="io:CsvReader">
-              <io:FileName>C:\Users\svc_aind_behavior\Documents\FIPSettings\CameraSerial_Green.csv</io:FileName>
-              <io:ScanPattern>%s</io:ScanPattern>
-              <io:SkipRows>0</io:SkipRows>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>FipCameraSerial</Name>
             </Expression>
             <Expression xsi:type="PropertyMapping">
               <PropertyMappings>
@@ -5617,10 +5615,23 @@ Item2 as FlirTS)</scr:Expression>
           </Edges>
         </Workflow>
       </Expression>
+      <Expression xsi:type="ExternalizedMapping">
+        <Property Name="Value" DisplayName="FipCameraSerial" />
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="StringProperty">
+          <Value>23235878</Value>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="rx:BehaviorSubject">
+        <Name>FipCameraSerial</Name>
+      </Expression>
     </Nodes>
     <Edges>
       <Edge From="0" To="1" Label="Source1" />
       <Edge From="1" To="2" Label="Source1" />
+      <Edge From="9" To="10" Label="Source1" />
+      <Edge From="10" To="11" Label="Source1" />
     </Edges>
   </Workflow>
 </WorkflowBuilder>

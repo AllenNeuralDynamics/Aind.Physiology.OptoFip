@@ -13,6 +13,7 @@ class BonsaiSettings(BaseModel):
     executable: Path
     workflow: Path
     root_path_property: str = "RootPath"  # externalized property = session folder
+    camera_serial_property: str = "FipCameraSerial"  # FIP CMOS serial, from instrument.json
     start_wait_s: float = 5.0
     stop_wait_s: float = 2.0
 
@@ -79,6 +80,7 @@ class RigSettings(BaseModel):
     instrument_pattern: str  # glob relative to the repo root, e.g. templates/*OptoGreen*_instrument.json
     osc_port: int
     teensy_port: str
+    teensy_usb_serial: Optional[str] = None  # if set, find the COM port by the Teensy's USB serial number
     teensy_baud: int = 115200
     detector: str
     signal_led: str

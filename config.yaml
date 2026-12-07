@@ -8,6 +8,7 @@ bonsai:
   executable: .bonsai/Bonsai.exe        # created by deploy.cmd
   workflow: src/bonsai-workflow/FIP_StimIntegrated_opto_green_dev.bonsai
   root_path_property: RootPath          # the GUI passes -p:RootPath=<session folder>
+  camera_serial_property: FipCameraSerial  # -p:FipCameraSerial=<serial_number of the rig's detector in instrument.json>
   start_wait_s: 5.0       # wait after launching Bonsai before sending the Teensy command
   stop_wait_s: 2.0        # wait after OSC /stop before terminating Bonsai
 
@@ -28,7 +29,8 @@ rigs:
   green:
     instrument_pattern: templates/*OptoGreen*_instrument.json
     osc_port: 2323
-    teensy_port: COM5                                  # TODO
+    teensy_port: COM5                                  # TODO: green Teensy
+    teensy_usb_serial:                                 # optional, more robust than the COM number (see optofip-check)
     teensy_baud: 9600   # USB serial; the value is ignored by the Teensy
     detector: Green CMOS
     signal_led: 470nm LED
@@ -39,7 +41,8 @@ rigs:
   red:
     instrument_pattern: templates/*OptoRed*_instrument.json
     osc_port: 2323
-    teensy_port: COM5                                  # TODO
+    teensy_port: COM6                                  # TODO: red Teensy
+    teensy_usb_serial:
     teensy_baud: 9600   # USB serial; the value is ignored by the Teensy
     detector: Red CMOS
     signal_led: 565nm LED
