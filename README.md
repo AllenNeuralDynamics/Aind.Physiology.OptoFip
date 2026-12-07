@@ -121,6 +121,8 @@ acquisition controls will be documented when the real workflow is implemented.
 
 ## Contributors
 
+Start the acquisition GUI with `uv run optofip`.
+
 Check the configuration and instrument templates with `uv run optofip-check`,
 and run the tests with `uv run pytest`.
 

@@ -12,6 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
+optofip = "aind_physiology_optofip.gui:main"
 optofip-check = "aind_physiology_optofip.check:main"
 
 [build-system]

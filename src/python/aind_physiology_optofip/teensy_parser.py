@@ -151,7 +151,7 @@ def build_opto_stimulation(mode: "ModeSettings", params: dict[str, Any]) -> Opto
         pulse_train_interval=Decimal(str(params["pulse_train_interval"])),
         baseline_duration=Decimal(str(params["baseline_duration"])),
         # DAC levels (12-bit, 0-4095), timing delays and mode-specific extras
-        other_parameters=GenericModel(**other) if other else None,
+        other_parameters=GenericModel.model_validate(other) if other else None,
         notes=f"Teensy command '{mode.command}', OptoTrialN={params['number_pulse_trains']} ({mode.trains_rule})",
     )
 
