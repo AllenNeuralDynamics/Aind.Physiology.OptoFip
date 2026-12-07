@@ -77,17 +77,27 @@ def _parse_value(raw: str) -> Any:
 
 def parse_teensy_block(lines: list[str]) -> dict[str, Any]:
     """Return {'command', 'received', 'header', 'params'} from raw serial lines."""
-    result: dict[str, Any] = {"command": None, "received": None, "header": None, "params": {}}
+    result: dict[str, Any] = {
+        "command": None,
+        "received": None,
+        "header": None,
+        "firmware_version": None,
+        "params": {},
+    }
     for line in lines:
         s = line.strip()
         if not s:
             continue
-        if s.startswith("Received command") or s.startswith("but the pulsewitdh"):
+        if s.startswith("Received") or s.startswith("but the pulsewitdh"):
             result["received"] = s if result["received"] is None else f"{result['received']} / {s}"
             continue
         m = _PARAM_RE.match(s)
         if m:
-            result["params"][_normalize_key(m.group(1))] = _parse_value(m.group(2))
+            key, value = _normalize_key(m.group(1)), _parse_value(m.group(2))
+            if key == "firmware_version":
+                result["firmware_version"] = str(m.group(2)).strip().rstrip(",")
+            else:
+                result["params"][key] = value
         elif result["command"] is None and not result["params"] and len(s) == 1:
             result["command"] = s  # echoed command letter
         elif result["header"] is None and not result["params"]:

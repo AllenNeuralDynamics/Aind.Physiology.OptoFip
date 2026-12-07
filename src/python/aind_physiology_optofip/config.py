@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, field_validator
 class BonsaiSettings(BaseModel):
     executable: Path
     workflow: Path
+    root_path_property: str = "RootPath"  # externalized property = session folder
     start_wait_s: float = 5.0
     stop_wait_s: float = 2.0
 
@@ -21,6 +22,7 @@ class TeensySettings(BaseModel):
     stop_ack: str = "Experiment Manually Stopped"
     stop_timeout_s: float = 200.0
     line_ending: str = ""
+    firmware_version: str  # must match FW_VERSION in the sketch flashed on the Teensy
     block_end_key: str = "del4"
     code_url: str
     code_name: str
@@ -37,24 +39,40 @@ class ModeSettings(BaseModel):
     default_pulse_width_us: Optional[int] = None
     min_pulse_width_us: int = 1
     max_pulse_width_us: int = 15150
+    trials: Optional[bool] = None   # trial number input in the GUI; default: same as `opto`
+    default_trials: int = 40        # OptoTrialN default in the sketch ("m": 25)
+    max_trials: int = 1000
     pulse_frequency_hz: Optional[float] = None
     trains_rule: Literal["as_reported", "each_condition", "cycle"] = "as_reported"
     extra_parameters: dict = {}
 
-    def build_command(self, pulse_width_us: Optional[int] = None) -> str:
-        """'p' + 15000 -> 'p 15000'. Raises ValueError for an invalid pulse width."""
-        if self.pulse_width == "none" or pulse_width_us is None:
-            if self.pulse_width == "required":
-                raise ValueError(f"{self.name}: pulse width is required")
-            return self.command
-        if not self.min_pulse_width_us <= pulse_width_us <= self.max_pulse_width_us:
-            raise ValueError(
-                f"{self.name}: pulse width {pulse_width_us} us is outside "
-                f"{self.min_pulse_width_us}-{self.max_pulse_width_us} us"
-            )
-        if int(pulse_width_us) == 0:
-            raise ValueError("pulse width 0 means 'use the sketch default'; leave the field empty instead")
-        return f"{self.command}{int(pulse_width_us)}"
+    @property
+    def accepts_trials(self) -> bool:
+        return self.opto if self.trials is None else self.trials
+
+    def build_command(self, pulse_width_us: Optional[int] = None, trials: Optional[int] = None) -> str:
+        """Teensy command: "p", "p15000", or "p15000,20" / "p0,20" (0 = sketch default pulse width).
+
+        Raises ValueError for values the sketch cannot handle safely.
+        """
+        pw = 0
+        if pulse_width_us == 0:
+            pulse_width_us = None  # 0 = sketch default, same as leaving the field empty
+        if pulse_width_us is not None and self.pulse_width != "none":
+            if not self.min_pulse_width_us <= int(pulse_width_us) <= self.max_pulse_width_us:
+                raise ValueError(
+                    f"{self.name}: pulse width {pulse_width_us} us is outside "
+                    f"{self.min_pulse_width_us}-{self.max_pulse_width_us} us"
+                )
+            pw = int(pulse_width_us)
+        elif self.pulse_width == "required":
+            raise ValueError(f"{self.name}: pulse width is required")
+
+        if trials is not None and self.accepts_trials:
+            if not 1 <= int(trials) <= self.max_trials:
+                raise ValueError(f"{self.name}: trial number {trials} is outside 1-{self.max_trials}")
+            return f"{self.command}{pw},{int(trials)}"
+        return f"{self.command}{pw}" if pw else self.command
 
 
 class RigSettings(BaseModel):

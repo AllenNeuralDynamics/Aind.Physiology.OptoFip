@@ -7,6 +7,14 @@
 // 230307 modified for OptoStim2 (param flexibility + log in serial)
 // 230424 modified for "1cam", image-splitter+Orca-based OphysSensorScreeningRig
 // 251015 refactoring, mode n bug-fix
+// 261207 FW_VERSION reported on every command; trial number settable from serial
+//        ("<key><pulsewidth>,<trials>", e.g. "p15000,40", "n0,20"); mode "z" calib-light loop fix
+//
+// Serial protocol (from the OptoFip GUI or the serial monitor)
+//   <key>                     e.g. "p"          defaults from this sketch
+//   <key><pulsewidth>         e.g. "p15000"     pulse width in us (0 = default)
+//   <key><pulsewidth>,<N>     e.g. "p0,20"      also overrides OptoTrialN (N > 0)
+//   s                                           stop (read between trials)
 //
 // Operation Modes
 // t:test-mode for coupling checking, no camera triggering
@@ -22,6 +30,12 @@
 // u:cycle through stim duartions 0.05s, 0.10s, 0.25s, 0.50s, 1.00s, 2.00s (20Hz)
 // w:cycle through stim duartions 0.05s, 0.10s, 0.25s, 0.50s, 1.00s, 2.00s (40Hz), pulsewidth will be 1ms fixed
 // z:system sensitivity calibration 10s baseline / 10s with calibrated light
+
+///////////////////////////////////////
+
+// Bump on every change that affects stimulation or timing; it is written into the
+// acquisition metadata, so it must match the .hex flashed on the Teensy.
+const char FW_VERSION[] = "1.1.0";
 
 ///////////////////////////////////////
 
@@ -114,6 +128,23 @@ void loop() {
     char key = Serial.read();
     Serial.write( key );
     int value = Serial.parseInt(); // read the integer value (if provided)            
+    int trialN = 0;                // optional ",<trials>" after the pulse width
+    if (Serial.peek() == ',') {
+      Serial.read();
+      trialN = Serial.parseInt();
+    }
+    if (trialN > 0) {
+      OptoTrialN = trialN;
+    }
+    if (isAlpha(key)) {
+      Serial.println("");
+      Serial.print("firmware_version: ");
+      Serial.println(FW_VERSION);
+      if (trialN > 0) {
+        Serial.print("Received trial number ");
+        Serial.println(trialN);
+      }
+    }
 
     // switch based on "key"
     switch( key ) {
@@ -972,7 +1003,9 @@ void loop() {
  ////////////////////////////////////////////
       case 'm':
 
-      OptoTrialN = 25;
+      if (trialN <= 0) {
+        OptoTrialN = 25;  // default for mode "m"; override with "m<pw>,<N>"
+      }
 
         if (value == 0) {
           Serial.println("");
@@ -2749,6 +2782,7 @@ void loop() {
           
       digitalWrite(7,HIGH); //Calib light +
       
+      var = 0;  // 261207 fix: without this reset the calib-light loop was skipped
       while(var < 600){        //initial loop (no excitation; Calib light +;)
           // without Calb Stim
           delayMicroseconds(del3);

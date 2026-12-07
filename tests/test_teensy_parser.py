@@ -143,8 +143,54 @@ def test_pulse_width_limits():
 
     assert _mode("p").build_command(15000) == "p15000"
     assert _mode("p").build_command(None) == "p"
+    assert _mode("p").build_command(0) == "p"  # 0 = sketch default
     with _pytest.raises(ValueError):
         _mode("v").build_command(8000)  # 40 Hz: del1 - 2*PulseW must stay >= 0
     with _pytest.raises(ValueError):
         _mode("n").build_command(100)  # "n" needs PulseW >= del3 (300)
     assert _mode("w").build_command(5000) == "w"  # fixed 1 ms in the sketch
+
+
+def test_trials_in_command():
+    assert _mode("p").build_command(None, 20) == "p0,20"
+    assert _mode("p").build_command(15000, 20) == "p15000,20"
+    assert _mode("n").build_command(5000, 8) == "n5000,8"
+    assert _mode("m").default_trials == 25
+    assert _mode("c").build_command(None, 20) == "c"  # photometry only: no trial number
+    import pytest as _pytest
+
+    with _pytest.raises(ValueError):
+        _mode("p").build_command(None, 0)
+
+
+FW_REPLY = """p
+firmware_version: 1.1.0
+Received trial number 20
+
+Received command p with pulsewidth value 15000
+
+pulse_frequency: 20.0,
+number_pulse_trains: 20,
+pulse_width: 15000,
+pulse_train_duration: 0.50,
+fixed_pulse_train_interval: true,
+pulse_train_interval: 29.50,
+baseline_duration: 120,
+Signal Ch_Exc: 4095,
+Isosbestic Ch_Exc: 4095,
+OptoStim: 4095,
+exposure_time: 15150,
+del2: 1166,
+del3: 300,
+del4: 50
+"""
+
+
+def test_firmware_version_and_trial_override_reply():
+    r = parse_teensy_block(FW_REPLY.splitlines())
+    assert r["firmware_version"] == "1.1.0"
+    assert "firmware_version" not in r["params"]
+    assert "Received trial number 20" in r["received"]
+    o = build_opto_stimulation(_mode("p"), r["params"])
+    assert o.number_pulse_trains == [20]
+    assert "firmware_version" not in o.other_parameters.model_dump()

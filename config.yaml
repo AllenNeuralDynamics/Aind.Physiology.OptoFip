@@ -6,7 +6,8 @@ timezone: America/Los_Angeles
 
 bonsai:
   executable: .bonsai/Bonsai.exe        # created by deploy.cmd
-  workflow: src/bonsai-workflow/main.bonsai
+  workflow: src/bonsai-workflow/FIP_StimIntegrated_opto_green_dev.bonsai
+  root_path_property: RootPath          # the GUI passes -p:RootPath=<session folder>
   start_wait_s: 5.0       # wait after launching Bonsai before sending the Teensy command
   stop_wait_s: 2.0        # wait after OSC /stop before terminating Bonsai
 
@@ -15,10 +16,11 @@ teensy:
   stop_ack: Experiment Manually Stopped     # printed by the sketch once it has stopped
   stop_timeout_s: 200     # "s" is only read between trial loops ("n": up to 5 x 30 s)
   line_ending: ""         # the sketch reads one char + Serial.parseInt(); no newline needed
+  firmware_version: "1.1.0"   # FW_VERSION in the sketch; the GUI refuses to start on a mismatch
   block_end_key: del4     # last line of the parameter dump
   code_url: https://github.com/AllenNeuralDynamics/Aind.Physiology.OptoFip
   code_name: src/teensy/Serial_Lchika_Teensy_FIP_Opto_1cam_5
-  code_version: Serial_Lchika_Teensy_FIP_Opto_1cam_5
+  code_version: reported   # filled from the firmware_version line the Teensy prints
 
 # Only one rig runs at a time (cameras and computer are shared).
 # The newest template matching instrument_pattern (by modification_date) is used.
@@ -51,7 +53,8 @@ rois: [ROI0, ROI1, ROI2, ROI3]
 implant_fibers: [Fiber 0, Fiber 1, Fiber 2, Fiber 3]
 
 # GUI mode dropdown, taken from src/teensy/Serial_Lchika_Teensy_FIP_Opto_1cam_5.ino
-# Sent to the Teensy as "<command>" or "<command><pulse width in us>".
+# Sent to the Teensy as "<command>", "<command><pulse width in us>" or "<command><pw>,<trials>".
+#   trials: shows the trial number (OptoTrialN) input; default = opto. default_trials: sketch default.
 #   pulse_width: none | optional   (optional -> number input in the GUI; empty = sketch default)
 #   max/min_pulse_width_us: limits that keep the sketch's delayMicroseconds() arguments >= 0
 #     (del1 - PulseW + del3 >= 0, del1 - 2*PulseW >= 0 for 40 Hz, PulseW - del3 >= 0 in "n")
@@ -92,9 +95,10 @@ modes:
     pulse_width: optional
     max_pulse_width_us: 15150
     pulse_frequency_hz: 20.0
+    default_trials: 25
     extra_parameters:
       optostim_amplitudes_dac: [500, 1000, 2000, 3000, 4095]   # cycled per trial (trial % 5)
-  - name: "n: Frequency sweep 1/5/10/20/40 Hz"
+  - name: "n: Frequency sweep 1/5/10/20/40 Hz"   # trials = loops; each loop runs all 5 frequencies
     command: "n"
     pulse_width: optional
     min_pulse_width_us: 300
