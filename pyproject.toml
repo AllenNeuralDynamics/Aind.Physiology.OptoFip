@@ -25,3 +25,6 @@ packages = ["src/python/aind_physiology_optofip"]
 dev = [
     "pytest>=9.2.0",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["tests"]
