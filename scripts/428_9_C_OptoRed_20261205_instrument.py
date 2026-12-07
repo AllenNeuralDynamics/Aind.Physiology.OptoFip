@@ -1,10 +1,15 @@
-"""FIP ophys instrument 428_9_C_OptoRed_20261205 (modified from examples/fip_ophys_instrument.py)"""
+"""FIP ophys instrument 428_9_C_OptoRed_20261205 (modified from examples/fip_ophys_instrument.py)
+
+2026-12-06: mouse platform Disc -> Tube (as in dynamic foraging rigs), added Teensy,
+fixed device names in the (unused) connections list.
+"""
 
 import argparse
 from datetime import date
+from decimal import Decimal
 
 from aind_data_schema_models.modalities import Modality
-from aind_data_schema_models.units import FrequencyUnit
+from aind_data_schema_models.units import FrequencyUnit, SizeUnit
 
 import aind_data_schema.components.devices as d
 import aind_data_schema.core.instrument as r
@@ -226,12 +231,12 @@ connections = [
         target_device="Solenoid Right",
     ),
     Connection(
-        source_device="Janelia_Lick_Detector Left",
+        source_device="Lick-o-meter Left",
         target_device="Harp Behavior",
         target_port="DI0",
     ),
     Connection(
-        source_device="Janelia_Lick_Detector Right",
+        source_device="Lick-o-meter Right",
         target_device="Harp Behavior",
         target_port="DI1",
     ),
@@ -245,7 +250,7 @@ connections = [
         target_device="DT902213",
     ),
     Connection(
-        source_device="Bottom face camera",
+        source_device="Bottom face Camera",
         target_device="DT902213",
     ),
     Connection(
@@ -266,7 +271,12 @@ optical_connections = [
     ),
 ]
 
-mouse_platform = d.Disc(name="mouse_disc", radius=8.5)
+mouse_platform = d.Tube(
+    name="mouse_tube_foraging",  # same name as AIND dynamic foraging rigs
+    manufacturer=d.Organization.CUSTOM,
+    diameter=Decimal("3.0"),
+    diameter_unit=SizeUnit.CM,
+)
 
 stimulus_device = d.LickSpoutAssembly(
     name="Lick spout assembly",
@@ -292,10 +302,15 @@ stimulus_device = d.LickSpoutAssembly(
 
 additional_device = d.Device(name="Photometry Clock")
 
+teensy = d.Device(
+    name="Teensy",
+    notes="Microcontroller that receives mode commands from the acquisition GUI over USB serial and returns a serial log",
+)
+
 instrument = r.Instrument(
     location="428",
     instrument_id="428_9_C_OptoRed_20261205",
-    modification_date=date(2026, 12, 5),
+    modification_date=date(2026, 12, 6),
     modalities=[Modality.FIB],
     coordinate_system=CoordinateSystemLibrary.BREGMA_ARI,
     components=[
@@ -319,6 +334,7 @@ instrument = r.Instrument(
         stimulus_device,
         additional_device,
         mouse_platform,
+        teensy,
         computer,
     ],
     connections=optical_connections,

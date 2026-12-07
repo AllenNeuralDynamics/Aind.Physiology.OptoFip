@@ -4,7 +4,7 @@
    "schema_version": "2.2.7",
    "location": "428",
    "instrument_id": "428_9_C_OptoRed_20261205",
-   "modification_date": "2026-12-05",
+   "modification_date": "2026-12-06",
    "modalities": [
       {
          "name": "Fiber photometry",
@@ -654,20 +654,29 @@
          "notes": null
       },
       {
-         "object_type": "Disc",
-         "name": "mouse_disc",
+         "object_type": "Tube",
+         "name": "mouse_tube_foraging",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Custom",
+            "abbreviation": null,
+            "registry": null,
+            "registry_identifier": null
+         },
+         "model": null,
+         "additional_settings": null,
+         "notes": null,
+         "diameter": "3.0",
+         "diameter_unit": "centimeter"
+      },
+      {
+         "object_type": "Device",
+         "name": "Teensy",
          "serial_number": null,
          "manufacturer": null,
          "model": null,
          "additional_settings": null,
-         "notes": null,
-         "radius": "8.5",
-         "radius_unit": "centimeter",
-         "output": null,
-         "encoder": null,
-         "decoder": null,
-         "encoder_firmware": null,
-         "surface_material": null
+         "notes": "Microcontroller that receives mode commands from the acquisition GUI over USB serial and returns a serial log"
       },
       {
          "object_type": "Computer",
