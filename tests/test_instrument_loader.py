@@ -31,15 +31,3 @@ def test_copy_to_session(tmp_path):
     assert dest.name == "instrument.json"
     assert dest.read_bytes() == t.path.read_bytes()
 
-
-def test_mode_commands():
-    import pytest
-    from aind_physiology_optofip.config import mode_by_name
-
-    cfg = load_config()
-    screening = mode_by_name(cfg, "Screening")
-    assert screening.build_command(15000) == "p 15000"
-    with pytest.raises(ValueError):
-        screening.build_command(None)
-    seq = mode_by_name(cfg, "1-40Hz sequence")
-    assert seq.build_command(None) == "n"

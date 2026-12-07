@@ -16,15 +16,25 @@ def test_teensy_logs_and_collects_params(tmp_path):
     csv_path = tmp_path / "behavior" / "TeensySerial.csv"
     seen = []
     with TeensyLink("loop://", csv_path=csv_path, on_line=lambda d, t: seen.append((d, t))) as link:
-        link.send("p 15000", expect_params=True)
+        link.send("p15000", expect_params=True)
         # loop:// echoes what we write; play the Teensy's reply into the same port
         link._ser.write(SCREENING_P.encode())
         block = link.wait_for_params(timeout=2)
     assert block["params"]["pulse_width"] == 15000
     rows = list(csv.DictReader(open(csv_path, encoding="utf-8")))
-    assert rows[0]["direction"] == "tx" and rows[0]["line"] == "p 15000"
+    assert rows[0]["direction"] == "tx" and rows[0]["line"] == "p15000"
     assert any(r["line"] == "del4: 50" for r in rows)
-    assert ("tx", "p 15000") in seen
+    assert ("tx", "p15000") in seen
+
+
+def test_teensy_stop_ack(tmp_path):
+    with TeensyLink("loop://", csv_path=tmp_path / "t.csv") as link:
+        # loop:// echoes "s"; then play the sketch's acknowledgment
+        import threading
+
+        threading.Timer(0.2, lambda: link._ser.write(b"\r\nExperiment Manually Stopped_____________\r\n")).start()
+        assert link.send_and_wait_for("s", "Experiment Manually Stopped", timeout=2)
+        assert not link.send_and_wait_for("s", "never printed", timeout=0.3)
 
 
 def test_teensy_times_out_without_params(tmp_path):

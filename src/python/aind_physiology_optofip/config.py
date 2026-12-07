@@ -18,7 +18,9 @@ class BonsaiSettings(BaseModel):
 
 class TeensySettings(BaseModel):
     stop_command: str = "s"
-    stop_wait_s: float = 2.0
+    stop_ack: str = "Experiment Manually Stopped"
+    stop_timeout_s: float = 200.0
+    line_ending: str = ""
     block_end_key: str = "del4"
     code_url: str
     code_name: str
@@ -30,10 +32,14 @@ class ModeSettings(BaseModel):
 
     name: str                       # shown in the dropdown
     command: str                    # Teensy command letter, e.g. "p"
+    opto: bool = True               # False: photometry only, no stimulus epoch
     pulse_width: Literal["none", "optional", "required"] = "none"
     default_pulse_width_us: Optional[int] = None
     min_pulse_width_us: int = 1
-    max_pulse_width_us: int = 1_000_000
+    max_pulse_width_us: int = 15150
+    pulse_frequency_hz: Optional[float] = None
+    trains_rule: Literal["as_reported", "each_condition", "cycle"] = "as_reported"
+    extra_parameters: dict = {}
 
     def build_command(self, pulse_width_us: Optional[int] = None) -> str:
         """'p' + 15000 -> 'p 15000'. Raises ValueError for an invalid pulse width."""
@@ -46,7 +52,9 @@ class ModeSettings(BaseModel):
                 f"{self.name}: pulse width {pulse_width_us} us is outside "
                 f"{self.min_pulse_width_us}-{self.max_pulse_width_us} us"
             )
-        return f"{self.command} {int(pulse_width_us)}"
+        if int(pulse_width_us) == 0:
+            raise ValueError("pulse width 0 means 'use the sketch default'; leave the field empty instead")
+        return f"{self.command}{int(pulse_width_us)}"
 
 
 class RigSettings(BaseModel):

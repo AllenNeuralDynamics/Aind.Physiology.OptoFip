@@ -12,11 +12,13 @@ bonsai:
 
 teensy:
   stop_command: "s"
-  stop_wait_s: 2.0        # wait after "s" before closing the serial port
+  stop_ack: Experiment Manually Stopped     # printed by the sketch once it has stopped
+  stop_timeout_s: 200     # "s" is only read between trial loops ("n": up to 5 x 30 s)
+  line_ending: ""         # the sketch reads one char + Serial.parseInt(); no newline needed
   block_end_key: del4     # last line of the parameter dump
-  code_url: https://www.pjrc.com/store/teensy41.html
-  code_name: Teensy 4.1 opto-stimulation sketch
-  code_version: unversioned
+  code_url: https://github.com/AllenNeuralDynamics/Aind.Physiology.OptoFip
+  code_name: src/teensy/Serial_Lchika_Teensy_FIP_Opto_1cam_5
+  code_version: Serial_Lchika_Teensy_FIP_Opto_1cam_5
 
 # Only one rig runs at a time (cameras and computer are shared).
 # The newest template matching instrument_pattern (by modification_date) is used.
@@ -25,7 +27,7 @@ rigs:
     instrument_pattern: templates/*OptoGreen*_instrument.json
     osc_port: 2323
     teensy_port: COM5                                  # TODO
-    teensy_baud: 115200
+    teensy_baud: 9600   # USB serial; the value is ignored by the Teensy
     detector: Green CMOS
     signal_led: 470nm LED
     iso_led: 415nm LED
@@ -36,7 +38,7 @@ rigs:
     instrument_pattern: templates/*OptoRed*_instrument.json
     osc_port: 2323
     teensy_port: COM5                                  # TODO
-    teensy_baud: 115200
+    teensy_baud: 9600   # USB serial; the value is ignored by the Teensy
     detector: Red CMOS
     signal_led: 565nm LED
     iso_led: 415nm LED
@@ -48,17 +50,67 @@ patch_cord: Bundle Branching Fiber-optic Patch Cord
 rois: [ROI0, ROI1, ROI2, ROI3]
 implant_fibers: [Fiber 0, Fiber 1, Fiber 2, Fiber 3]
 
-# GUI mode dropdown. Sent to the Teensy as "<command>" or "<command> <pulse width in us>".
-# pulse_width: none | optional | required  (enables the pulse width input in the GUI)
-# TODO: complete from the Teensy sketch (src/teensy)
+# GUI mode dropdown, taken from src/teensy/Serial_Lchika_Teensy_FIP_Opto_1cam_5.ino
+# Sent to the Teensy as "<command>" or "<command><pulse width in us>".
+#   pulse_width: none | optional   (optional -> number input in the GUI; empty = sketch default)
+#   max/min_pulse_width_us: limits that keep the sketch's delayMicroseconds() arguments >= 0
+#     (del1 - PulseW + del3 >= 0, del1 - 2*PulseW >= 0 for 40 Hz, PulseW - del3 >= 0 in "n")
+#   pulse_frequency_hz: for modes whose parameter dump does not include pulse_frequency
+#   trains_rule: how number_pulse_trains maps onto the conditions of the mode
+#     as_reported     single condition
+#     each_condition  every trial loop runs every condition ("n": 1/5/10/20/40 Hz per loop)
+#     cycle           trial k runs condition k % n_conditions ("u", "w")
+# Not offered: t (no camera trigger), d (fiber bleaching), f (legacy continuous mode).
 modes:
-  - name: 1-40Hz sequence
-    command: "n"
-    pulse_width: optional        # Teensy replies "without pulsewidth value" when omitted
-  - name: Screening
+  - name: "c: Continuous photometry, no stim"
+    command: "c"
+    opto: false
+  - name: "o: OptoStim 10 Hz"
+    command: "o"
+    pulse_width: optional
+    max_pulse_width_us: 15150
+  - name: "p: OptoStim 20 Hz"
     command: "p"
-    pulse_width: required
-    default_pulse_width_us: 15000
+    pulse_width: optional
+    max_pulse_width_us: 15150
+  - name: "q: OptoStim 5 Hz"
+    command: "q"
+    pulse_width: optional
+    max_pulse_width_us: 15150
+  - name: "r: OptoStim 1 Hz"
+    command: "r"
+    pulse_width: optional
+    max_pulse_width_us: 15150
+    pulse_frequency_hz: 1.0
+  - name: "v: OptoStim 40 Hz, uneven ISI 13/32 ms"
+    command: "v"
+    pulse_width: optional
+    max_pulse_width_us: 7575
+    pulse_frequency_hz: 40.0
+  - name: "m: OptoStim 20 Hz, 5 amplitudes"
+    command: "m"
+    pulse_width: optional
+    max_pulse_width_us: 15150
+    pulse_frequency_hz: 20.0
+    extra_parameters:
+      optostim_amplitudes_dac: [500, 1000, 2000, 3000, 4095]   # cycled per trial (trial % 5)
+  - name: "n: Frequency sweep 1/5/10/20/40 Hz"
+    command: "n"
+    pulse_width: optional
+    min_pulse_width_us: 300
+    max_pulse_width_us: 7575
+    trains_rule: each_condition
+  - name: "u: Train duration sweep, 20 Hz"
+    command: "u"
+    pulse_width: optional
+    max_pulse_width_us: 15150
+    trains_rule: cycle
+  - name: "w: Train duration sweep, 40 Hz, 1 ms fixed"
+    command: "w"
+    trains_rule: cycle
+  - name: "z: Sensitivity calibration"
+    command: "z"
+    opto: false
 
 experimenters:
   - TODO Name

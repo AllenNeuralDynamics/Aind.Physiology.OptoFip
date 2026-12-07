@@ -35,7 +35,7 @@ class TeensyLink:
         baud: int = 115200,
         csv_path: str | Path | None = None,
         timezone: str = "America/Los_Angeles",
-        line_ending: str = "\n",
+        line_ending: str = "",
         block_end_key: str = "del4",
         on_line: Optional[Callable[[str, str], None]] = None,
     ):
@@ -57,6 +57,9 @@ class TeensyLink:
         self._block_lines: list[str] = []
         self._block_done = threading.Event()
         self._collecting = False
+
+        self._wait_text: Optional[str] = None
+        self._wait_event = threading.Event()
 
     # ---------------------------------------------------------------- lifecycle
     def open(self) -> None:
@@ -105,6 +108,16 @@ class TeensyLink:
         self._ser.flush()
         self._log("tx", command)
 
+    def send_and_wait_for(self, command: str, text: str, timeout: float) -> bool:
+        """Send a command and wait until a line containing `text` arrives (e.g. the stop
+        acknowledgment). Returns False on timeout instead of raising."""
+        self._wait_text = text
+        self._wait_event.clear()
+        self.send(command)
+        ok = self._wait_event.wait(timeout)
+        self._wait_text = None
+        return ok
+
     def wait_for_params(self, timeout: float = 5.0) -> dict:
         """Block until the parameter dump after a mode command is complete; return the parsed block."""
         if not self._block_done.wait(timeout):
@@ -140,6 +153,8 @@ class TeensyLink:
                 raw, buf = buf.split(b"\n", 1)
                 text = raw.decode("utf-8", errors="replace").rstrip("\r")
                 self._log("rx", text)
+                if self._wait_text and self._wait_text in text:
+                    self._wait_event.set()
                 if self._collecting:
                     self._block_lines.append(text)
                     params = parse_teensy_block(self._block_lines)["params"]
