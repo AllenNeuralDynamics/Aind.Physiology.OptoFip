@@ -673,10 +673,15 @@
          "object_type": "Device",
          "name": "Teensy",
          "serial_number": null,
-         "manufacturer": null,
-         "model": null,
+         "manufacturer": {
+            "name": "Other",
+            "abbreviation": null,
+            "registry": null,
+            "registry_identifier": null
+         },
+         "model": "Teensy 4.1",
          "additional_settings": null,
-         "notes": "Microcontroller that receives mode commands from the acquisition GUI over USB serial and returns a serial log"
+         "notes": "PJRC Teensy 4.1 (https://www.pjrc.com/store/teensy41.html). Receives mode commands from the acquisition GUI over USB serial and returns a serial log"
       },
       {
          "object_type": "Computer",

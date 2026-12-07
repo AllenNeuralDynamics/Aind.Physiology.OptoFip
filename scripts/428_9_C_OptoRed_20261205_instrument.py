@@ -304,7 +304,12 @@ additional_device = d.Device(name="Photometry Clock")
 
 teensy = d.Device(
     name="Teensy",
-    notes="Microcontroller that receives mode commands from the acquisition GUI over USB serial and returns a serial log",
+    manufacturer=d.Organization.OTHER,
+    model="Teensy 4.1",
+    notes=(
+        "PJRC Teensy 4.1 (https://www.pjrc.com/store/teensy41.html). "
+        "Receives mode commands from the acquisition GUI over USB serial and returns a serial log"
+    ),
 )
 
 instrument = r.Instrument(
