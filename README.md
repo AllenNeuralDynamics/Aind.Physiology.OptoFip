@@ -132,11 +132,14 @@ Send OSC `/stop` (int) to UDP port 2323 to stop it cleanly.
 
 ## Bonsai packages
 
-`.bonsai/Bonsai.config` pins the latest stable releases (December 2026): Bonsai 2.9.3
-suite, Bonsai.Scripting.Expressions 2.10.0, Bonsai.Spinnaker 0.11.0, Bonsai.FFmpeg 0.2.0,
-Bonsai.Harp 3.6.1, Harp.Behavior 3.4.0, Harp.SoundCard 3.0.0, Bonsai.Harp.CF 1.6.0 and
-Bonsai.Osc 2.9.3. Harp.SoundCard 3.0.0 renamed register 32 `PlaySoundOrFrequency` to
-`Start`; `main.bonsai` uses the new name.
+`.bonsai/Bonsai.config` pins Bonsai and its standard packages to the latest stable releases
+(December 2026): Bonsai 2.9.3 suite, Bonsai.Osc 2.9.3, Bonsai.Scripting.Expressions 2.10.0,
+Bonsai.Spinnaker 0.11.0 and Bonsai.FFmpeg 0.2.0.
+
+Harp packages are kept at the versions the workflow was built with: Bonsai.Harp 3.6.0,
+Bonsai.Harp.Design 3.5.0, Harp.Behavior 0.1.0, Harp.SoundCard 0.1.0 and Bonsai.Harp.CF 1.6.0.
+Do not upgrade them casually: Harp.SoundCard 3.0 renames register 32
+(`PlaySoundOrFrequency` -> `Start`), which `main.bonsai` uses.
 
 To add or upgrade a package, use the Bonsai Package Manager and commit the updated
 `.bonsai/Bonsai.config`. When upgrading Bonsai itself, also update the release version
