@@ -29,6 +29,8 @@ def main() -> int:
             print(f"  instrument: {t.path.name}  id={t.instrument_id}  date={t.modification_date}")
             print(f"  mouse platform: {t.mouse_platform_name()}")
             print(f"  FIP camera ({rig.settings.detector}): serial {rig.fip_camera_serial}")
+            roi = rig.settings.roi_file
+            print(f"  ROI file: {roi} ({'found' if roi.is_file() else 'NOT FOUND'})")
             port = rig.teensy_port()
             plugged = any(d == port for d, _ in teensies)
             print(f"  Teensy port: {port} ({'connected' if plugged else 'not connected now'})")

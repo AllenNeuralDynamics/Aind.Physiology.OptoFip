@@ -4765,12 +4765,22 @@ Item2 as FlirTS)</scr:Expression>
                     <io:IncludeHeader>true</io:IncludeHeader>
                   </Expression>
                   <Expression xsi:type="WorkflowOutput" />
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>RoiFile</Name>
+                  </Expression>
+                  <Expression xsi:type="PropertyMapping">
+                    <PropertyMappings>
+                      <Property Name="FileName" />
+                    </PropertyMappings>
+                  </Expression>
                 </Nodes>
                 <Edges>
                   <Edge From="0" To="1" Label="Source1" />
                   <Edge From="1" To="2" Label="Source1" />
                   <Edge From="2" To="3" Label="Source1" />
                   <Edge From="3" To="4" Label="Source1" />
+                  <Edge From="5" To="6" Label="Source1" />
+                  <Edge From="6" To="3" Label="Source2" />
                 </Edges>
               </Workflow>
             </Expression>
@@ -5001,6 +5011,14 @@ Item2 as FlirTS)</scr:Expression>
                 <viz:CellSpan ColumnSpan="3" RowSpan="1" />
               </viz:CellSpans>
             </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>RoiFile</Name>
+            </Expression>
+            <Expression xsi:type="PropertyMapping">
+              <PropertyMappings>
+                <Property Name="FileName" />
+              </PropertyMappings>
+            </Expression>
           </Nodes>
           <Edges>
             <Edge From="0" To="1" Label="Source1" />
@@ -5152,6 +5170,8 @@ Item2 as FlirTS)</scr:Expression>
             <Edge From="134" To="135" Label="Source1" />
             <Edge From="135" To="136" Label="Source2" />
             <Edge From="136" To="137" Label="Source1" />
+            <Edge From="140" To="141" Label="Source1" />
+            <Edge From="141" To="122" Label="Source1" />
           </Edges>
         </Workflow>
       </Expression>
@@ -5626,12 +5646,25 @@ Item2 as FlirTS)</scr:Expression>
       <Expression xsi:type="rx:BehaviorSubject">
         <Name>FipCameraSerial</Name>
       </Expression>
+      <Expression xsi:type="ExternalizedMapping">
+        <Property Name="Value" DisplayName="RoiFile" />
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="StringProperty">
+          <Value>C:\Users\svc_aind_behavior\Documents\FIPSettings\ROIs_G.csv</Value>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="rx:BehaviorSubject">
+        <Name>RoiFile</Name>
+      </Expression>
     </Nodes>
     <Edges>
       <Edge From="0" To="1" Label="Source1" />
       <Edge From="1" To="2" Label="Source1" />
       <Edge From="9" To="10" Label="Source1" />
       <Edge From="10" To="11" Label="Source1" />
+      <Edge From="12" To="13" Label="Source1" />
+      <Edge From="13" To="14" Label="Source1" />
     </Edges>
   </Workflow>
 </WorkflowBuilder>

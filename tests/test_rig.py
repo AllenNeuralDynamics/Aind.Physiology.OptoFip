@@ -14,7 +14,21 @@ def test_rig_switch_changes_camera_serial_and_port(tmp_path):
     assert red.fip_camera_serial == "23280531"  # Red CMOS in the red instrument.json
     assert green.teensy_port() != red.teensy_port()
     props = red.bonsai_properties(cfg, tmp_path)
-    assert props == {"RootPath": str(tmp_path), "FipCameraSerial": "23280531"}
+    assert props["RootPath"] == str(tmp_path)
+    assert props["FipCameraSerial"] == "23280531"
+    assert props["RoiFile"].endswith("ROIs_R.csv")
+    assert green.bonsai_properties(cfg, tmp_path)["RoiFile"].endswith("ROIs_G.csv")
+
+
+def test_missing_roi_file_is_reported(tmp_path):
+    cfg = load_config()
+    green = load_rig(cfg, "green")
+    green.settings = green.settings.model_copy(update={"roi_file": tmp_path / "nope.csv"})
+    with pytest.raises(RigError):
+        green.check_roi_file()
+    (tmp_path / "ok.csv").write_text("0,1,2\n")
+    green.settings = green.settings.model_copy(update={"roi_file": tmp_path / "ok.csv"})
+    green.check_roi_file()
 
 
 def test_teensy_found_by_usb_serial(monkeypatch):

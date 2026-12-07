@@ -14,6 +14,7 @@ class BonsaiSettings(BaseModel):
     workflow: Path
     root_path_property: str = "RootPath"  # externalized property = session folder
     camera_serial_property: str = "FipCameraSerial"  # FIP CMOS serial, from instrument.json
+    roi_file_property: str = "RoiFile"  # ROI CSV that Bonsai reads at start and rewrites on edit
     start_wait_s: float = 5.0
     stop_wait_s: float = 2.0
 
@@ -83,6 +84,7 @@ class RigSettings(BaseModel):
     teensy_usb_serial: Optional[str] = None  # if set, find the COM port by the Teensy's USB serial number
     teensy_baud: int = 115200
     detector: str
+    roi_file: Path  # per-rig ROI CSV (the two cameras see the fibers at different positions)
     signal_led: str
     iso_led: str
     opto_laser: str

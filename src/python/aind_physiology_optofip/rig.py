@@ -1,5 +1,6 @@
 """Everything that changes when the GUI switches rig (green <-> red):
-the instrument template, the Teensy COM port and the Bonsai properties."""
+the instrument template, the Teensy COM port, and the Bonsai properties
+(FIP camera serial number and ROI file)."""
 
 from __future__ import annotations
 
@@ -51,7 +52,13 @@ class ActiveRig:
         return {
             cfg.bonsai.root_path_property: str(session_dir),
             cfg.bonsai.camera_serial_property: self.fip_camera_serial,
+            cfg.bonsai.roi_file_property: str(self.settings.roi_file),
         }
+
+    def check_roi_file(self) -> None:
+        """Bonsai's CsvReader fails at start if the ROI file is missing."""
+        if not Path(self.settings.roi_file).is_file():
+            raise RigError(f"ROI file for rig '{self.name}' not found: {self.settings.roi_file}")
 
 
 def load_rig(cfg: AppConfig, name: str) -> ActiveRig:

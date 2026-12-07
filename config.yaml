@@ -9,6 +9,7 @@ bonsai:
   workflow: src/bonsai-workflow/FIP_StimIntegrated_opto_green_dev.bonsai
   root_path_property: RootPath          # the GUI passes -p:RootPath=<session folder>
   camera_serial_property: FipCameraSerial  # -p:FipCameraSerial=<serial_number of the rig's detector in instrument.json>
+  roi_file_property: RoiFile            # -p:RoiFile=<rig's roi_file>; Bonsai reads it at start and saves edits back
   start_wait_s: 5.0       # wait after launching Bonsai before sending the Teensy command
   stop_wait_s: 2.0        # wait after OSC /stop before terminating Bonsai
 
@@ -33,6 +34,7 @@ rigs:
     teensy_usb_serial:                                 # optional, more robust than the COM number (see optofip-check)
     teensy_baud: 9600   # USB serial; the value is ignored by the Teensy
     detector: Green CMOS
+    roi_file: C:/Users/svc_aind_behavior/Documents/FIPSettings/ROIs_G.csv
     signal_led: 470nm LED
     iso_led: 415nm LED
     opto_laser: 638nm Laser
@@ -45,6 +47,7 @@ rigs:
     teensy_usb_serial:
     teensy_baud: 9600   # USB serial; the value is ignored by the Teensy
     detector: Red CMOS
+    roi_file: C:/Users/svc_aind_behavior/Documents/FIPSettings/ROIs_R.csv   # TODO: confirm file name
     signal_led: 565nm LED
     iso_led: 415nm LED
     opto_laser: 473nm Laser
