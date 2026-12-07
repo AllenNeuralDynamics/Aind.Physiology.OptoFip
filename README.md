@@ -43,7 +43,12 @@ uv.lock                     Reproducible Python dependency resolution
 src/
   bonsai-workflow/
     main.bonsai             Entry-point workflow (currently Hello World only)
-  python/                   Main Python source code (reserved)
+  python/aind_physiology_optofip/
+                            Acquisition GUI and metadata code (in progress)
+config.yaml                 Rig settings for the GUI (COM ports, modes, device names)
+templates/                  Instrument JSON per rig (newest modification_date is used)
+scripts/                    Python scripts that generate the instrument templates
+tests/                      pytest tests
   teensy/                   Teensy firmware/sketches (reserved)
 ```
 
@@ -115,6 +120,9 @@ for `--start` and `--no-editor`. GreenRig/RedRig configuration inputs and
 acquisition controls will be documented when the real workflow is implemented.
 
 ## Contributors
+
+Check the configuration and instrument templates with `uv run optofip-check`,
+and run the tests with `uv run pytest`.
 
 Use `uv add <package>` to add Python dependencies and commit both
 `pyproject.toml` and `uv.lock`. Run Python scripts with

@@ -1,0 +1,60 @@
+# OptoFip acquisition GUI settings. Edit this file, not the code.
+# Relative paths are resolved against the repository root (this file's folder).
+
+data_root: D:/data                      # TODO: session folders are created here
+timezone: America/Los_Angeles
+
+bonsai:
+  executable: .bonsai/Bonsai.exe        # created by deploy.cmd
+  workflow: src/bonsai-workflow/main.bonsai
+  start_wait_s: 5.0       # wait after launching Bonsai before sending the Teensy command
+  stop_wait_s: 2.0        # wait after OSC /stop before terminating Bonsai
+
+teensy:
+  stop_command: "s"
+  stop_wait_s: 2.0        # wait after "s" before closing the serial port
+  block_end_key: del4     # last line of the parameter dump
+  code_url: https://www.pjrc.com/store/teensy41.html
+  code_name: Teensy 4.1 opto-stimulation sketch
+  code_version: unversioned
+
+# Only one rig runs at a time (cameras and computer are shared).
+# The newest template matching instrument_pattern (by modification_date) is used.
+rigs:
+  green:
+    instrument_pattern: templates/*OptoGreen*_instrument.json
+    osc_port: 2323
+    teensy_port: COM5                                  # TODO
+    teensy_baud: 115200
+    detector: Green CMOS
+    signal_led: 470nm LED
+    iso_led: 415nm LED
+    opto_laser: 638nm Laser
+    opto_laser_fiber: 638nm Laser fiber
+    laser_power_measured_at: patch cord end            # TODO: confirm
+  red:
+    instrument_pattern: templates/*OptoRed*_instrument.json
+    osc_port: 2323
+    teensy_port: COM5                                  # TODO
+    teensy_baud: 115200
+    detector: Red CMOS
+    signal_led: 565nm LED
+    iso_led: 415nm LED
+    opto_laser: 473nm Laser
+    opto_laser_fiber: 473nm Laser fiber
+    laser_power_measured_at: patch cord end            # TODO: confirm
+
+patch_cord: Bundle Branching Fiber-optic Patch Cord
+rois: [ROI0, ROI1, ROI2, ROI3]
+implant_fibers: [Fiber 0, Fiber 1, Fiber 2, Fiber 3]
+
+# Display name -> serial command sent to the Teensy
+modes:
+  1-40Hz sequence: "n"
+  Screening: "p 15000"
+
+experimenters:
+  - TODO Name
+
+acquisition_type: FIP_optostim
+weight_unit: gram
