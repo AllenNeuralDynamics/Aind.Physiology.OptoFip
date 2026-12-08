@@ -1,11 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<WorkflowBuilder Version="2.8.1"
+<WorkflowBuilder Version="2.9.3"
                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                  xmlns:rx="clr-namespace:Bonsai.Reactive;assembly=Bonsai.Core"
+                 xmlns:osc="clr-namespace:Bonsai.Osc;assembly=Bonsai.Osc"
                  xmlns:io="clr-namespace:Bonsai.IO;assembly=Bonsai.System"
                  xmlns:scr="clr-namespace:Bonsai.Scripting.Expressions;assembly=Bonsai.Scripting.Expressions"
-                 xmlns:cf="clr-namespace:Bonsai.Harp.CF;assembly=Bonsai.Harp.CF"
-                 xmlns:p1="clr-namespace:Harp.SoundCard;assembly=Harp.SoundCard"
+                 xmlns:p1="clr-namespace:Bonsai.Harp.CF;assembly=Bonsai.Harp.CF"
+                 xmlns:p2="clr-namespace:Harp.SoundCard;assembly=Harp.SoundCard"
                  xmlns:harp="clr-namespace:Bonsai.Harp;assembly=Bonsai.Harp"
                  xmlns:wie="clr-namespace:Bonsai.Windows.Input;assembly=Bonsai.Windows.Input"
                  xmlns:beh="clr-namespace:Harp.Behavior;assembly=Harp.Behavior"
@@ -13,10 +14,9 @@
                  xmlns:spk="clr-namespace:Bonsai.Spinnaker;assembly=Bonsai.Spinnaker"
                  xmlns:cv="clr-namespace:Bonsai.Vision;assembly=Bonsai.Vision"
                  xmlns:dsp="clr-namespace:Bonsai.Dsp;assembly=Bonsai.Dsp"
-                 xmlns:p2="clr-namespace:OpenCV.Net;assembly=OpenCV.Net"
+                 xmlns:p3="clr-namespace:OpenCV.Net;assembly=OpenCV.Net"
                  xmlns:viz="clr-namespace:Bonsai.Design.Visualizers;assembly=Bonsai.Design.Visualizers"
-                 xmlns:p3="clr-namespace:Bonsai.FFmpeg;assembly=Bonsai.FFmpeg"
-                 xmlns:osc="clr-namespace:Bonsai.Osc;assembly=Bonsai.Osc"
+                 xmlns:ffmpeg="clr-namespace:Bonsai.FFmpeg;assembly=Bonsai.FFmpeg"
                  xmlns="https://bonsai-rx.org/2018/workflow">
   <Workflow>
     <Nodes>
@@ -30,6 +30,55 @@
       </Expression>
       <Expression xsi:type="rx:BehaviorSubject">
         <Name>RootPath</Name>
+      </Expression>
+      <Expression xsi:type="osc:ReceiveMessage">
+        <osc:Address>/stop</osc:Address>
+        <osc:TypeTag>i</osc:TypeTag>
+        <osc:Connection>OptoFipControl</osc:Connection>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:DelaySubscription">
+          <rx:DueTime>PT1S</rx:DueTime>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:TakeUntil" />
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Take">
+          <rx:Count>1</rx:Count>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="rx:PublishSubject">
+        <Name>StopSignal</Name>
+      </Expression>
+      <Expression xsi:type="ExternalizedMapping">
+        <Property Name="Value" DisplayName="FipCameraSerial" />
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="StringProperty">
+          <Value>23235878</Value>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="rx:BehaviorSubject">
+        <Name>FipCameraSerial</Name>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:TakeUntil" />
+      </Expression>
+      <Expression xsi:type="ExternalizedMapping">
+        <Property Name="Value" DisplayName="RoiFile" />
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="StringProperty">
+          <Value>C:\Users\svc_aind_behavior\Documents\FIPSettings\ROIs_G.csv</Value>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="rx:BehaviorSubject">
+        <Name>RoiFile</Name>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:TakeUntil" />
       </Expression>
       <Expression xsi:type="GroupWorkflow">
         <Name>ParamRead</Name>
@@ -65,7 +114,7 @@
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/PavParams_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/PavParams_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -82,6 +131,12 @@
             <Edge From="6" To="7" Label="Source2" />
           </Edges>
         </Workflow>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>StopSignal</Name>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:TakeUntil" />
       </Expression>
       <Expression xsi:type="GroupWorkflow">
         <Name>CSUS_Action</Name>
@@ -148,16 +203,16 @@
                 <Value>41</Value>
               </Combinator>
             </Expression>
-            <Expression xsi:type="cf:BehaviorCommand">
-              <cf:Type>PulsePeriod</cf:Type>
-              <cf:Mask>Poke0Valve</cf:Mask>
+            <Expression xsi:type="p1:BehaviorCommand">
+              <p1:Type>PulsePeriod</p1:Type>
+              <p1:Mask>Poke0Valve</p1:Mask>
             </Expression>
             <Expression xsi:type="MulticastSubject">
               <Name>Commands</Name>
             </Expression>
-            <Expression xsi:type="cf:BehaviorCommand">
-              <cf:Type>SetOutput</cf:Type>
-              <cf:Mask>Poke0Valve</cf:Mask>
+            <Expression xsi:type="p1:BehaviorCommand">
+              <p1:Type>SetOutput</p1:Type>
+              <p1:Mask>Poke0Valve</p1:Mask>
             </Expression>
             <Expression xsi:type="MulticastSubject">
               <Name>Commands</Name>
@@ -192,7 +247,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_Reward_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_Reward_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -235,16 +290,16 @@ Item2 as HarpTS)</scr:Expression>
                 <Value>60</Value>
               </Combinator>
             </Expression>
-            <Expression xsi:type="cf:BehaviorCommand">
-              <cf:Type>PulsePeriod</cf:Type>
-              <cf:Mask>Poke0Valve</cf:Mask>
+            <Expression xsi:type="p1:BehaviorCommand">
+              <p1:Type>PulsePeriod</p1:Type>
+              <p1:Mask>Poke0Valve</p1:Mask>
             </Expression>
             <Expression xsi:type="MulticastSubject">
               <Name>Commands</Name>
             </Expression>
-            <Expression xsi:type="cf:BehaviorCommand">
-              <cf:Type>SetOutput</cf:Type>
-              <cf:Mask>Poke0Valve</cf:Mask>
+            <Expression xsi:type="p1:BehaviorCommand">
+              <p1:Type>SetOutput</p1:Type>
+              <p1:Mask>Poke0Valve</p1:Mask>
             </Expression>
             <Expression xsi:type="MulticastSubject">
               <Name>Commands</Name>
@@ -279,7 +334,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_RewardB_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_RewardB_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -329,10 +384,10 @@ Item2 as HarpTS)</scr:Expression>
                 <Property Name="AttenuationLeft" />
               </PropertyMappings>
             </Expression>
-            <Expression xsi:type="p1:CreateMessage">
+            <Expression xsi:type="p2:CreateMessage">
               <harp:MessageType>Write</harp:MessageType>
-              <harp:Payload xsi:type="p1:CreateAttenuationLeftPayload">
-                <p1:AttenuationLeft>200</p1:AttenuationLeft>
+              <harp:Payload xsi:type="p2:CreateAttenuationLeftPayload">
+                <p2:AttenuationLeft>200</p2:AttenuationLeft>
               </harp:Payload>
             </Expression>
             <Expression xsi:type="MulticastSubject">
@@ -354,10 +409,10 @@ Item2 as HarpTS)</scr:Expression>
                 <Property Name="PlaySoundOrFrequency" />
               </PropertyMappings>
             </Expression>
-            <Expression xsi:type="p1:CreateMessage">
+            <Expression xsi:type="p2:CreateMessage">
               <harp:MessageType>Write</harp:MessageType>
-              <harp:Payload xsi:type="p1:CreatePlaySoundOrFrequencyPayload">
-                <p1:PlaySoundOrFrequency>11</p1:PlaySoundOrFrequency>
+              <harp:Payload xsi:type="p2:CreatePlaySoundOrFrequencyPayload">
+                <p2:PlaySoundOrFrequency>11</p2:PlaySoundOrFrequency>
               </harp:Payload>
             </Expression>
             <Expression xsi:type="MulticastSubject">
@@ -381,7 +436,7 @@ Item1 as SoftwareTS,
 Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_CS1_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_CS1_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -431,10 +486,10 @@ Item2 as HarpTS)</scr:Expression>
                 <Property Name="AttenuationLeft" />
               </PropertyMappings>
             </Expression>
-            <Expression xsi:type="p1:CreateMessage">
+            <Expression xsi:type="p2:CreateMessage">
               <harp:MessageType>Write</harp:MessageType>
-              <harp:Payload xsi:type="p1:CreateAttenuationLeftPayload">
-                <p1:AttenuationLeft>200</p1:AttenuationLeft>
+              <harp:Payload xsi:type="p2:CreateAttenuationLeftPayload">
+                <p2:AttenuationLeft>200</p2:AttenuationLeft>
               </harp:Payload>
             </Expression>
             <Expression xsi:type="MulticastSubject">
@@ -456,10 +511,10 @@ Item2 as HarpTS)</scr:Expression>
                 <Property Name="PlaySoundOrFrequency" />
               </PropertyMappings>
             </Expression>
-            <Expression xsi:type="p1:CreateMessage">
+            <Expression xsi:type="p2:CreateMessage">
               <harp:MessageType>Write</harp:MessageType>
-              <harp:Payload xsi:type="p1:CreatePlaySoundOrFrequencyPayload">
-                <p1:PlaySoundOrFrequency>12</p1:PlaySoundOrFrequency>
+              <harp:Payload xsi:type="p2:CreatePlaySoundOrFrequencyPayload">
+                <p2:PlaySoundOrFrequency>12</p2:PlaySoundOrFrequency>
               </harp:Payload>
             </Expression>
             <Expression xsi:type="MulticastSubject">
@@ -483,7 +538,7 @@ Item1 as SoftwareTS,
 Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_CS2_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_CS2_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -533,10 +588,10 @@ Item2 as HarpTS)</scr:Expression>
                 <Property Name="AttenuationLeft" />
               </PropertyMappings>
             </Expression>
-            <Expression xsi:type="p1:CreateMessage">
+            <Expression xsi:type="p2:CreateMessage">
               <harp:MessageType>Write</harp:MessageType>
-              <harp:Payload xsi:type="p1:CreateAttenuationLeftPayload">
-                <p1:AttenuationLeft>200</p1:AttenuationLeft>
+              <harp:Payload xsi:type="p2:CreateAttenuationLeftPayload">
+                <p2:AttenuationLeft>200</p2:AttenuationLeft>
               </harp:Payload>
             </Expression>
             <Expression xsi:type="MulticastSubject">
@@ -558,10 +613,10 @@ Item2 as HarpTS)</scr:Expression>
                 <Property Name="PlaySoundOrFrequency" />
               </PropertyMappings>
             </Expression>
-            <Expression xsi:type="p1:CreateMessage">
+            <Expression xsi:type="p2:CreateMessage">
               <harp:MessageType>Write</harp:MessageType>
-              <harp:Payload xsi:type="p1:CreatePlaySoundOrFrequencyPayload">
-                <p1:PlaySoundOrFrequency>13</p1:PlaySoundOrFrequency>
+              <harp:Payload xsi:type="p2:CreatePlaySoundOrFrequencyPayload">
+                <p2:PlaySoundOrFrequency>13</p2:PlaySoundOrFrequency>
               </harp:Payload>
             </Expression>
             <Expression xsi:type="MulticastSubject">
@@ -585,7 +640,7 @@ Item1 as SoftwareTS,
 Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_CS3_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_CS3_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -635,10 +690,10 @@ Item2 as HarpTS)</scr:Expression>
                 <Property Name="AttenuationLeft" />
               </PropertyMappings>
             </Expression>
-            <Expression xsi:type="p1:CreateMessage">
+            <Expression xsi:type="p2:CreateMessage">
               <harp:MessageType>Write</harp:MessageType>
-              <harp:Payload xsi:type="p1:CreateAttenuationLeftPayload">
-                <p1:AttenuationLeft>100</p1:AttenuationLeft>
+              <harp:Payload xsi:type="p2:CreateAttenuationLeftPayload">
+                <p2:AttenuationLeft>100</p2:AttenuationLeft>
               </harp:Payload>
             </Expression>
             <Expression xsi:type="MulticastSubject">
@@ -660,10 +715,10 @@ Item2 as HarpTS)</scr:Expression>
                 <Property Name="PlaySoundOrFrequency" />
               </PropertyMappings>
             </Expression>
-            <Expression xsi:type="p1:CreateMessage">
+            <Expression xsi:type="p2:CreateMessage">
               <harp:MessageType>Write</harp:MessageType>
-              <harp:Payload xsi:type="p1:CreatePlaySoundOrFrequencyPayload">
-                <p1:PlaySoundOrFrequency>14</p1:PlaySoundOrFrequency>
+              <harp:Payload xsi:type="p2:CreatePlaySoundOrFrequencyPayload">
+                <p2:PlaySoundOrFrequency>14</p2:PlaySoundOrFrequency>
               </harp:Payload>
             </Expression>
             <Expression xsi:type="MulticastSubject">
@@ -687,7 +742,7 @@ Item1 as SoftwareTS,
 Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_CS4_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_CS4_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -761,16 +816,16 @@ Item2 as HarpTS)</scr:Expression>
                 <Value>200</Value>
               </Combinator>
             </Expression>
-            <Expression xsi:type="cf:BehaviorCommand">
-              <cf:Type>PulsePeriod</cf:Type>
-              <cf:Mask>Poke2Valve</cf:Mask>
+            <Expression xsi:type="p1:BehaviorCommand">
+              <p1:Type>PulsePeriod</p1:Type>
+              <p1:Mask>Poke2Valve</p1:Mask>
             </Expression>
             <Expression xsi:type="MulticastSubject">
               <Name>Commands</Name>
             </Expression>
-            <Expression xsi:type="cf:BehaviorCommand">
-              <cf:Type>SetOutput</cf:Type>
-              <cf:Mask>Poke2Valve</cf:Mask>
+            <Expression xsi:type="p1:BehaviorCommand">
+              <p1:Type>SetOutput</p1:Type>
+              <p1:Mask>Poke2Valve</p1:Mask>
             </Expression>
             <Expression xsi:type="MulticastSubject">
               <Name>Commands</Name>
@@ -793,7 +848,7 @@ Item1 as SoftwareTS,
 Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_Airpuff_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_Airpuff_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -956,6 +1011,9 @@ Item2 as HarpTS)</scr:Expression>
           </Edges>
         </Workflow>
       </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:TakeUntil" />
+      </Expression>
       <Expression xsi:type="GroupWorkflow">
         <Name>Manual_CSUS</Name>
         <Workflow>
@@ -993,7 +1051,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_ManualCS1_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_ManualCS1_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -1032,7 +1090,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_ManualCS2_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_ManualCS2_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -1071,7 +1129,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_ManualCS3_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_ManualCS3_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -1110,7 +1168,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_ManualCS4_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_ManualCS4_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -1149,7 +1207,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_ManualReward_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_ManualReward_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -1188,7 +1246,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_ManualRewardB_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_ManualRewardB_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -1227,7 +1285,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_ManualAirpuff_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_ManualAirpuff_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -1294,6 +1352,9 @@ Item2 as HarpTS)</scr:Expression>
           </Edges>
         </Workflow>
       </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:TakeUntil" />
+      </Expression>
       <Expression xsi:type="GroupWorkflow">
         <Name>Init</Name>
         <Workflow>
@@ -1345,7 +1406,7 @@ Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="harp:MessageWriter">
-                <harp:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/HarpMessages_.bin</harp:FileName>
+                <harp:FileName>C:\data\000000_test/behavior/HarpMessages_.bin</harp:FileName>
                 <harp:Suffix>Timestamp</harp:Suffix>
                 <harp:Buffered>true</harp:Buffered>
                 <harp:Overwrite>false</harp:Overwrite>
@@ -1382,7 +1443,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="Combinator">
-              <Combinator xsi:type="p1:Device">
+              <Combinator xsi:type="p2:Device">
                 <harp:OperationMode>Active</harp:OperationMode>
                 <harp:OperationLed>On</harp:OperationLed>
                 <harp:DumpRegisters>true</harp:DumpRegisters>
@@ -1406,7 +1467,7 @@ Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="harp:MessageWriter">
-                <harp:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/SoundCardMessages_.bin</harp:FileName>
+                <harp:FileName>C:\data\000000_test/behavior/SoundCardMessages_.bin</harp:FileName>
                 <harp:Suffix>Timestamp</harp:Suffix>
                 <harp:Buffered>true</harp:Buffered>
                 <harp:Overwrite>false</harp:Overwrite>
@@ -1550,7 +1611,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_Lick_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_Lick_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -1627,7 +1688,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior/TS_FIP_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/behavior/TS_FIP_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -1733,6 +1794,9 @@ Item2 as HarpTS)</scr:Expression>
           </Edges>
         </Workflow>
       </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:TakeUntil" />
+      </Expression>
       <Expression xsi:type="GroupWorkflow">
         <Name>Photometry</Name>
         <Workflow>
@@ -1793,604 +1857,604 @@ Item2 as HarpTS)</scr:Expression>
                 <cv:Regions>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>75</cv:X>
-                      <cv:Y>37</cv:Y>
+                      <p3:X>75</p3:X>
+                      <p3:Y>37</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>75</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>75</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>40</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>40</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>42</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>42</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>43</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>43</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>72</cv:X>
-                      <cv:Y>44</cv:Y>
+                      <p3:X>72</p3:X>
+                      <p3:Y>44</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>71</cv:X>
-                      <cv:Y>45</cv:Y>
+                      <p3:X>71</p3:X>
+                      <p3:Y>45</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>69</cv:X>
-                      <cv:Y>45</cv:Y>
+                      <p3:X>69</p3:X>
+                      <p3:Y>45</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>68</cv:X>
-                      <cv:Y>46</cv:Y>
+                      <p3:X>68</p3:X>
+                      <p3:Y>46</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>67</cv:X>
-                      <cv:Y>46</cv:Y>
+                      <p3:X>67</p3:X>
+                      <p3:Y>46</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>65</cv:X>
-                      <cv:Y>46</cv:Y>
+                      <p3:X>65</p3:X>
+                      <p3:Y>46</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>64</cv:X>
-                      <cv:Y>45</cv:Y>
+                      <p3:X>64</p3:X>
+                      <p3:Y>45</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>62</cv:X>
-                      <cv:Y>45</cv:Y>
+                      <p3:X>62</p3:X>
+                      <p3:Y>45</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>61</cv:X>
-                      <cv:Y>44</cv:Y>
+                      <p3:X>61</p3:X>
+                      <p3:Y>44</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>60</cv:X>
-                      <cv:Y>43</cv:Y>
+                      <p3:X>60</p3:X>
+                      <p3:Y>43</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>42</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>42</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>40</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>40</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>37</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>37</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>35</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>35</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>34</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>34</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>32</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>32</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>60</cv:X>
-                      <cv:Y>31</cv:Y>
+                      <p3:X>60</p3:X>
+                      <p3:Y>31</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>61</cv:X>
-                      <cv:Y>30</cv:Y>
+                      <p3:X>61</p3:X>
+                      <p3:Y>30</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>62</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>62</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>64</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>64</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>65</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>65</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>67</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>67</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>68</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>68</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>69</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>69</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>71</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>71</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>72</cv:X>
-                      <cv:Y>30</cv:Y>
+                      <p3:X>72</p3:X>
+                      <p3:Y>30</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>31</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>31</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>33</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>33</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>34</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>34</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>75</cv:X>
-                      <cv:Y>35</cv:Y>
+                      <p3:X>75</p3:X>
+                      <p3:Y>35</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>69</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>69</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>73</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>73</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>74</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>74</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>72</cv:X>
-                      <cv:Y>76</cv:Y>
+                      <p3:X>72</p3:X>
+                      <p3:Y>76</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>71</cv:X>
-                      <cv:Y>77</cv:Y>
+                      <p3:X>71</p3:X>
+                      <p3:Y>77</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>70</cv:X>
-                      <cv:Y>78</cv:Y>
+                      <p3:X>70</p3:X>
+                      <p3:Y>78</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>68</cv:X>
-                      <cv:Y>78</cv:Y>
+                      <p3:X>68</p3:X>
+                      <p3:Y>78</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>67</cv:X>
-                      <cv:Y>79</cv:Y>
+                      <p3:X>67</p3:X>
+                      <p3:Y>79</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>66</cv:X>
-                      <cv:Y>79</cv:Y>
+                      <p3:X>66</p3:X>
+                      <p3:Y>79</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>64</cv:X>
-                      <cv:Y>79</cv:Y>
+                      <p3:X>64</p3:X>
+                      <p3:Y>79</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>63</cv:X>
-                      <cv:Y>78</cv:Y>
+                      <p3:X>63</p3:X>
+                      <p3:Y>78</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>61</cv:X>
-                      <cv:Y>78</cv:Y>
+                      <p3:X>61</p3:X>
+                      <p3:Y>78</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>60</cv:X>
-                      <cv:Y>77</cv:Y>
+                      <p3:X>60</p3:X>
+                      <p3:Y>77</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>76</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>76</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>74</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>74</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>73</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>73</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>57</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>57</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>57</cv:X>
-                      <cv:Y>69</cv:Y>
+                      <p3:X>57</p3:X>
+                      <p3:Y>69</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>57</cv:X>
-                      <cv:Y>68</cv:Y>
+                      <p3:X>57</p3:X>
+                      <p3:Y>68</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>66</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>66</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>65</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>65</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>63</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>63</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>60</cv:X>
-                      <cv:Y>62</cv:Y>
+                      <p3:X>60</p3:X>
+                      <p3:Y>62</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>61</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>61</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>63</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>63</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>64</cv:X>
-                      <cv:Y>60</cv:Y>
+                      <p3:X>64</p3:X>
+                      <p3:Y>60</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>66</cv:X>
-                      <cv:Y>60</cv:Y>
+                      <p3:X>66</p3:X>
+                      <p3:Y>60</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>67</cv:X>
-                      <cv:Y>60</cv:Y>
+                      <p3:X>67</p3:X>
+                      <p3:Y>60</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>68</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>68</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>70</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>70</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>71</cv:X>
-                      <cv:Y>62</cv:Y>
+                      <p3:X>71</p3:X>
+                      <p3:Y>62</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>72</cv:X>
-                      <cv:Y>63</cv:Y>
+                      <p3:X>72</p3:X>
+                      <p3:Y>63</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>65</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>65</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>66</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>66</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>68</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>68</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>64</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>64</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>65</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>65</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>66</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>66</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>40</cv:X>
-                      <cv:Y>68</cv:Y>
+                      <p3:X>40</p3:X>
+                      <p3:Y>68</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>39</cv:X>
-                      <cv:Y>69</cv:Y>
+                      <p3:X>39</p3:X>
+                      <p3:Y>69</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>38</cv:X>
-                      <cv:Y>70</cv:Y>
+                      <p3:X>38</p3:X>
+                      <p3:Y>70</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>37</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>37</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>36</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>36</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>35</cv:X>
-                      <cv:Y>72</cv:Y>
+                      <p3:X>35</p3:X>
+                      <p3:Y>72</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>34</cv:X>
-                      <cv:Y>72</cv:Y>
+                      <p3:X>34</p3:X>
+                      <p3:Y>72</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>32</cv:X>
-                      <cv:Y>72</cv:Y>
+                      <p3:X>32</p3:X>
+                      <p3:Y>72</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>31</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>31</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>30</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>30</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>29</cv:X>
-                      <cv:Y>70</cv:Y>
+                      <p3:X>29</p3:X>
+                      <p3:Y>70</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>28</cv:X>
-                      <cv:Y>69</cv:Y>
+                      <p3:X>28</p3:X>
+                      <p3:Y>69</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>68</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>68</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>66</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>66</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>65</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>65</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>64</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>64</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>62</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>62</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>59</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>59</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>28</cv:X>
-                      <cv:Y>58</cv:Y>
+                      <p3:X>28</p3:X>
+                      <p3:Y>58</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>29</cv:X>
-                      <cv:Y>57</cv:Y>
+                      <p3:X>29</p3:X>
+                      <p3:Y>57</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>30</cv:X>
-                      <cv:Y>56</cv:Y>
+                      <p3:X>30</p3:X>
+                      <p3:Y>56</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>31</cv:X>
-                      <cv:Y>56</cv:Y>
+                      <p3:X>31</p3:X>
+                      <p3:Y>56</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>32</cv:X>
-                      <cv:Y>55</cv:Y>
+                      <p3:X>32</p3:X>
+                      <p3:Y>55</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>34</cv:X>
-                      <cv:Y>55</cv:Y>
+                      <p3:X>34</p3:X>
+                      <p3:Y>55</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>35</cv:X>
-                      <cv:Y>55</cv:Y>
+                      <p3:X>35</p3:X>
+                      <p3:Y>55</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>36</cv:X>
-                      <cv:Y>56</cv:Y>
+                      <p3:X>36</p3:X>
+                      <p3:Y>56</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>37</cv:X>
-                      <cv:Y>56</cv:Y>
+                      <p3:X>37</p3:X>
+                      <p3:Y>56</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>38</cv:X>
-                      <cv:Y>57</cv:Y>
+                      <p3:X>38</p3:X>
+                      <p3:Y>57</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>39</cv:X>
-                      <cv:Y>58</cv:Y>
+                      <p3:X>39</p3:X>
+                      <p3:Y>58</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>40</cv:X>
-                      <cv:Y>59</cv:Y>
+                      <p3:X>40</p3:X>
+                      <p3:Y>59</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>62</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>62</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>43</cv:X>
-                      <cv:Y>30</cv:Y>
+                      <p3:X>43</p3:X>
+                      <p3:Y>30</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>43</cv:X>
-                      <cv:Y>32</cv:Y>
+                      <p3:X>43</p3:X>
+                      <p3:Y>32</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>42</cv:X>
-                      <cv:Y>33</cv:Y>
+                      <p3:X>42</p3:X>
+                      <p3:Y>33</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>42</cv:X>
-                      <cv:Y>35</cv:Y>
+                      <p3:X>42</p3:X>
+                      <p3:Y>35</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>36</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>36</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>40</cv:X>
-                      <cv:Y>37</cv:Y>
+                      <p3:X>40</p3:X>
+                      <p3:Y>37</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>39</cv:X>
-                      <cv:Y>38</cv:Y>
+                      <p3:X>39</p3:X>
+                      <p3:Y>38</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>37</cv:X>
-                      <cv:Y>38</cv:Y>
+                      <p3:X>37</p3:X>
+                      <p3:Y>38</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>36</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>36</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>35</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>35</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>33</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>33</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>32</cv:X>
-                      <cv:Y>38</cv:Y>
+                      <p3:X>32</p3:X>
+                      <p3:Y>38</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>30</cv:X>
-                      <cv:Y>38</cv:Y>
+                      <p3:X>30</p3:X>
+                      <p3:Y>38</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>29</cv:X>
-                      <cv:Y>37</cv:Y>
+                      <p3:X>29</p3:X>
+                      <p3:Y>37</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>28</cv:X>
-                      <cv:Y>36</cv:Y>
+                      <p3:X>28</p3:X>
+                      <p3:Y>36</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>35</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>35</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>33</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>33</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>32</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>32</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>30</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>30</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>26</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>26</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>28</cv:X>
-                      <cv:Y>25</cv:Y>
+                      <p3:X>28</p3:X>
+                      <p3:Y>25</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>29</cv:X>
-                      <cv:Y>24</cv:Y>
+                      <p3:X>29</p3:X>
+                      <p3:Y>24</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>30</cv:X>
-                      <cv:Y>23</cv:Y>
+                      <p3:X>30</p3:X>
+                      <p3:Y>23</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>32</cv:X>
-                      <cv:Y>23</cv:Y>
+                      <p3:X>32</p3:X>
+                      <p3:Y>23</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>33</cv:X>
-                      <cv:Y>22</cv:Y>
+                      <p3:X>33</p3:X>
+                      <p3:Y>22</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>35</cv:X>
-                      <cv:Y>22</cv:Y>
+                      <p3:X>35</p3:X>
+                      <p3:Y>22</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>36</cv:X>
-                      <cv:Y>22</cv:Y>
+                      <p3:X>36</p3:X>
+                      <p3:Y>22</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>37</cv:X>
-                      <cv:Y>23</cv:Y>
+                      <p3:X>37</p3:X>
+                      <p3:Y>23</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>39</cv:X>
-                      <cv:Y>23</cv:Y>
+                      <p3:X>39</p3:X>
+                      <p3:Y>23</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>40</cv:X>
-                      <cv:Y>24</cv:Y>
+                      <p3:X>40</p3:X>
+                      <p3:Y>24</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>25</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>25</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>42</cv:X>
-                      <cv:Y>26</cv:Y>
+                      <p3:X>42</p3:X>
+                      <p3:Y>26</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>42</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>42</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>43</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>43</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>91</cv:X>
-                      <cv:Y>83</cv:Y>
+                      <p3:X>91</p3:X>
+                      <p3:Y>83</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>99</cv:X>
-                      <cv:Y>83</cv:Y>
+                      <p3:X>99</p3:X>
+                      <p3:Y>83</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>99</cv:X>
-                      <cv:Y>99</cv:Y>
+                      <p3:X>99</p3:X>
+                      <p3:Y>99</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>91</cv:X>
-                      <cv:Y>99</cv:Y>
+                      <p3:X>91</p3:X>
+                      <p3:Y>99</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                 </cv:Regions>
@@ -2475,7 +2539,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/fib/Signal_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/fib/Signal_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>true</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -2495,7 +2559,7 @@ Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="dsp:MatrixWriter">
-                <dsp:Path>C:\behavior_data\428-9-C\000000\2026_03_12\/fib/Raw_Signal_.bin</dsp:Path>
+                <dsp:Path>C:\data\000000_test/fib/Raw_Signal_.bin</dsp:Path>
                 <dsp:Suffix>Timestamp</dsp:Suffix>
                 <dsp:Overwrite>true</dsp:Overwrite>
                 <dsp:Layout>ColumnMajor</dsp:Layout>
@@ -2542,604 +2606,604 @@ Item2 as HarpTS)</scr:Expression>
                 <cv:Regions>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>75</cv:X>
-                      <cv:Y>37</cv:Y>
+                      <p3:X>75</p3:X>
+                      <p3:Y>37</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>75</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>75</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>40</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>40</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>42</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>42</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>43</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>43</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>72</cv:X>
-                      <cv:Y>44</cv:Y>
+                      <p3:X>72</p3:X>
+                      <p3:Y>44</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>71</cv:X>
-                      <cv:Y>45</cv:Y>
+                      <p3:X>71</p3:X>
+                      <p3:Y>45</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>69</cv:X>
-                      <cv:Y>45</cv:Y>
+                      <p3:X>69</p3:X>
+                      <p3:Y>45</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>68</cv:X>
-                      <cv:Y>46</cv:Y>
+                      <p3:X>68</p3:X>
+                      <p3:Y>46</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>67</cv:X>
-                      <cv:Y>46</cv:Y>
+                      <p3:X>67</p3:X>
+                      <p3:Y>46</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>65</cv:X>
-                      <cv:Y>46</cv:Y>
+                      <p3:X>65</p3:X>
+                      <p3:Y>46</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>64</cv:X>
-                      <cv:Y>45</cv:Y>
+                      <p3:X>64</p3:X>
+                      <p3:Y>45</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>62</cv:X>
-                      <cv:Y>45</cv:Y>
+                      <p3:X>62</p3:X>
+                      <p3:Y>45</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>61</cv:X>
-                      <cv:Y>44</cv:Y>
+                      <p3:X>61</p3:X>
+                      <p3:Y>44</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>60</cv:X>
-                      <cv:Y>43</cv:Y>
+                      <p3:X>60</p3:X>
+                      <p3:Y>43</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>42</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>42</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>40</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>40</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>37</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>37</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>35</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>35</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>34</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>34</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>32</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>32</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>60</cv:X>
-                      <cv:Y>31</cv:Y>
+                      <p3:X>60</p3:X>
+                      <p3:Y>31</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>61</cv:X>
-                      <cv:Y>30</cv:Y>
+                      <p3:X>61</p3:X>
+                      <p3:Y>30</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>62</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>62</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>64</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>64</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>65</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>65</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>67</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>67</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>68</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>68</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>69</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>69</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>71</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>71</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>72</cv:X>
-                      <cv:Y>30</cv:Y>
+                      <p3:X>72</p3:X>
+                      <p3:Y>30</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>31</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>31</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>33</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>33</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>34</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>34</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>75</cv:X>
-                      <cv:Y>35</cv:Y>
+                      <p3:X>75</p3:X>
+                      <p3:Y>35</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>69</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>69</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>73</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>73</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>74</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>74</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>72</cv:X>
-                      <cv:Y>76</cv:Y>
+                      <p3:X>72</p3:X>
+                      <p3:Y>76</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>71</cv:X>
-                      <cv:Y>77</cv:Y>
+                      <p3:X>71</p3:X>
+                      <p3:Y>77</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>70</cv:X>
-                      <cv:Y>78</cv:Y>
+                      <p3:X>70</p3:X>
+                      <p3:Y>78</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>68</cv:X>
-                      <cv:Y>78</cv:Y>
+                      <p3:X>68</p3:X>
+                      <p3:Y>78</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>67</cv:X>
-                      <cv:Y>79</cv:Y>
+                      <p3:X>67</p3:X>
+                      <p3:Y>79</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>66</cv:X>
-                      <cv:Y>79</cv:Y>
+                      <p3:X>66</p3:X>
+                      <p3:Y>79</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>64</cv:X>
-                      <cv:Y>79</cv:Y>
+                      <p3:X>64</p3:X>
+                      <p3:Y>79</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>63</cv:X>
-                      <cv:Y>78</cv:Y>
+                      <p3:X>63</p3:X>
+                      <p3:Y>78</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>61</cv:X>
-                      <cv:Y>78</cv:Y>
+                      <p3:X>61</p3:X>
+                      <p3:Y>78</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>60</cv:X>
-                      <cv:Y>77</cv:Y>
+                      <p3:X>60</p3:X>
+                      <p3:Y>77</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>76</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>76</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>74</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>74</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>73</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>73</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>57</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>57</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>57</cv:X>
-                      <cv:Y>69</cv:Y>
+                      <p3:X>57</p3:X>
+                      <p3:Y>69</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>57</cv:X>
-                      <cv:Y>68</cv:Y>
+                      <p3:X>57</p3:X>
+                      <p3:Y>68</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>66</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>66</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>65</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>65</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>63</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>63</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>60</cv:X>
-                      <cv:Y>62</cv:Y>
+                      <p3:X>60</p3:X>
+                      <p3:Y>62</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>61</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>61</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>63</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>63</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>64</cv:X>
-                      <cv:Y>60</cv:Y>
+                      <p3:X>64</p3:X>
+                      <p3:Y>60</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>66</cv:X>
-                      <cv:Y>60</cv:Y>
+                      <p3:X>66</p3:X>
+                      <p3:Y>60</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>67</cv:X>
-                      <cv:Y>60</cv:Y>
+                      <p3:X>67</p3:X>
+                      <p3:Y>60</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>68</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>68</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>70</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>70</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>71</cv:X>
-                      <cv:Y>62</cv:Y>
+                      <p3:X>71</p3:X>
+                      <p3:Y>62</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>72</cv:X>
-                      <cv:Y>63</cv:Y>
+                      <p3:X>72</p3:X>
+                      <p3:Y>63</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>65</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>65</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>66</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>66</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>68</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>68</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>64</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>64</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>65</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>65</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>66</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>66</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>40</cv:X>
-                      <cv:Y>68</cv:Y>
+                      <p3:X>40</p3:X>
+                      <p3:Y>68</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>39</cv:X>
-                      <cv:Y>69</cv:Y>
+                      <p3:X>39</p3:X>
+                      <p3:Y>69</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>38</cv:X>
-                      <cv:Y>70</cv:Y>
+                      <p3:X>38</p3:X>
+                      <p3:Y>70</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>37</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>37</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>36</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>36</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>35</cv:X>
-                      <cv:Y>72</cv:Y>
+                      <p3:X>35</p3:X>
+                      <p3:Y>72</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>34</cv:X>
-                      <cv:Y>72</cv:Y>
+                      <p3:X>34</p3:X>
+                      <p3:Y>72</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>32</cv:X>
-                      <cv:Y>72</cv:Y>
+                      <p3:X>32</p3:X>
+                      <p3:Y>72</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>31</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>31</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>30</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>30</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>29</cv:X>
-                      <cv:Y>70</cv:Y>
+                      <p3:X>29</p3:X>
+                      <p3:Y>70</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>28</cv:X>
-                      <cv:Y>69</cv:Y>
+                      <p3:X>28</p3:X>
+                      <p3:Y>69</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>68</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>68</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>66</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>66</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>65</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>65</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>64</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>64</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>62</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>62</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>59</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>59</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>28</cv:X>
-                      <cv:Y>58</cv:Y>
+                      <p3:X>28</p3:X>
+                      <p3:Y>58</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>29</cv:X>
-                      <cv:Y>57</cv:Y>
+                      <p3:X>29</p3:X>
+                      <p3:Y>57</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>30</cv:X>
-                      <cv:Y>56</cv:Y>
+                      <p3:X>30</p3:X>
+                      <p3:Y>56</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>31</cv:X>
-                      <cv:Y>56</cv:Y>
+                      <p3:X>31</p3:X>
+                      <p3:Y>56</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>32</cv:X>
-                      <cv:Y>55</cv:Y>
+                      <p3:X>32</p3:X>
+                      <p3:Y>55</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>34</cv:X>
-                      <cv:Y>55</cv:Y>
+                      <p3:X>34</p3:X>
+                      <p3:Y>55</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>35</cv:X>
-                      <cv:Y>55</cv:Y>
+                      <p3:X>35</p3:X>
+                      <p3:Y>55</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>36</cv:X>
-                      <cv:Y>56</cv:Y>
+                      <p3:X>36</p3:X>
+                      <p3:Y>56</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>37</cv:X>
-                      <cv:Y>56</cv:Y>
+                      <p3:X>37</p3:X>
+                      <p3:Y>56</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>38</cv:X>
-                      <cv:Y>57</cv:Y>
+                      <p3:X>38</p3:X>
+                      <p3:Y>57</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>39</cv:X>
-                      <cv:Y>58</cv:Y>
+                      <p3:X>39</p3:X>
+                      <p3:Y>58</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>40</cv:X>
-                      <cv:Y>59</cv:Y>
+                      <p3:X>40</p3:X>
+                      <p3:Y>59</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>62</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>62</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>43</cv:X>
-                      <cv:Y>30</cv:Y>
+                      <p3:X>43</p3:X>
+                      <p3:Y>30</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>43</cv:X>
-                      <cv:Y>32</cv:Y>
+                      <p3:X>43</p3:X>
+                      <p3:Y>32</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>42</cv:X>
-                      <cv:Y>33</cv:Y>
+                      <p3:X>42</p3:X>
+                      <p3:Y>33</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>42</cv:X>
-                      <cv:Y>35</cv:Y>
+                      <p3:X>42</p3:X>
+                      <p3:Y>35</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>36</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>36</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>40</cv:X>
-                      <cv:Y>37</cv:Y>
+                      <p3:X>40</p3:X>
+                      <p3:Y>37</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>39</cv:X>
-                      <cv:Y>38</cv:Y>
+                      <p3:X>39</p3:X>
+                      <p3:Y>38</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>37</cv:X>
-                      <cv:Y>38</cv:Y>
+                      <p3:X>37</p3:X>
+                      <p3:Y>38</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>36</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>36</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>35</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>35</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>33</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>33</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>32</cv:X>
-                      <cv:Y>38</cv:Y>
+                      <p3:X>32</p3:X>
+                      <p3:Y>38</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>30</cv:X>
-                      <cv:Y>38</cv:Y>
+                      <p3:X>30</p3:X>
+                      <p3:Y>38</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>29</cv:X>
-                      <cv:Y>37</cv:Y>
+                      <p3:X>29</p3:X>
+                      <p3:Y>37</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>28</cv:X>
-                      <cv:Y>36</cv:Y>
+                      <p3:X>28</p3:X>
+                      <p3:Y>36</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>35</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>35</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>33</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>33</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>32</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>32</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>30</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>30</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>26</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>26</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>28</cv:X>
-                      <cv:Y>25</cv:Y>
+                      <p3:X>28</p3:X>
+                      <p3:Y>25</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>29</cv:X>
-                      <cv:Y>24</cv:Y>
+                      <p3:X>29</p3:X>
+                      <p3:Y>24</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>30</cv:X>
-                      <cv:Y>23</cv:Y>
+                      <p3:X>30</p3:X>
+                      <p3:Y>23</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>32</cv:X>
-                      <cv:Y>23</cv:Y>
+                      <p3:X>32</p3:X>
+                      <p3:Y>23</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>33</cv:X>
-                      <cv:Y>22</cv:Y>
+                      <p3:X>33</p3:X>
+                      <p3:Y>22</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>35</cv:X>
-                      <cv:Y>22</cv:Y>
+                      <p3:X>35</p3:X>
+                      <p3:Y>22</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>36</cv:X>
-                      <cv:Y>22</cv:Y>
+                      <p3:X>36</p3:X>
+                      <p3:Y>22</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>37</cv:X>
-                      <cv:Y>23</cv:Y>
+                      <p3:X>37</p3:X>
+                      <p3:Y>23</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>39</cv:X>
-                      <cv:Y>23</cv:Y>
+                      <p3:X>39</p3:X>
+                      <p3:Y>23</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>40</cv:X>
-                      <cv:Y>24</cv:Y>
+                      <p3:X>40</p3:X>
+                      <p3:Y>24</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>25</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>25</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>42</cv:X>
-                      <cv:Y>26</cv:Y>
+                      <p3:X>42</p3:X>
+                      <p3:Y>26</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>42</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>42</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>43</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>43</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>91</cv:X>
-                      <cv:Y>83</cv:Y>
+                      <p3:X>91</p3:X>
+                      <p3:Y>83</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>99</cv:X>
-                      <cv:Y>83</cv:Y>
+                      <p3:X>99</p3:X>
+                      <p3:Y>83</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>99</cv:X>
-                      <cv:Y>99</cv:Y>
+                      <p3:X>99</p3:X>
+                      <p3:Y>99</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>91</cv:X>
-                      <cv:Y>99</cv:Y>
+                      <p3:X>91</p3:X>
+                      <p3:Y>99</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                 </cv:Regions>
@@ -3224,7 +3288,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/fib/Iso_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/fib/Iso_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>true</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -3244,7 +3308,7 @@ Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="dsp:MatrixWriter">
-                <dsp:Path>C:\behavior_data\428-9-C\000000\2026_03_12\/fib/Raw_Iso_.bin</dsp:Path>
+                <dsp:Path>C:\data\000000_test/fib/Raw_Iso_.bin</dsp:Path>
                 <dsp:Suffix>Timestamp</dsp:Suffix>
                 <dsp:Overwrite>true</dsp:Overwrite>
                 <dsp:Layout>ColumnMajor</dsp:Layout>
@@ -3291,604 +3355,604 @@ Item2 as HarpTS)</scr:Expression>
                 <cv:Regions>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>75</cv:X>
-                      <cv:Y>37</cv:Y>
+                      <p3:X>75</p3:X>
+                      <p3:Y>37</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>75</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>75</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>40</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>40</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>42</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>42</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>43</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>43</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>72</cv:X>
-                      <cv:Y>44</cv:Y>
+                      <p3:X>72</p3:X>
+                      <p3:Y>44</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>71</cv:X>
-                      <cv:Y>45</cv:Y>
+                      <p3:X>71</p3:X>
+                      <p3:Y>45</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>69</cv:X>
-                      <cv:Y>45</cv:Y>
+                      <p3:X>69</p3:X>
+                      <p3:Y>45</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>68</cv:X>
-                      <cv:Y>46</cv:Y>
+                      <p3:X>68</p3:X>
+                      <p3:Y>46</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>67</cv:X>
-                      <cv:Y>46</cv:Y>
+                      <p3:X>67</p3:X>
+                      <p3:Y>46</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>65</cv:X>
-                      <cv:Y>46</cv:Y>
+                      <p3:X>65</p3:X>
+                      <p3:Y>46</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>64</cv:X>
-                      <cv:Y>45</cv:Y>
+                      <p3:X>64</p3:X>
+                      <p3:Y>45</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>62</cv:X>
-                      <cv:Y>45</cv:Y>
+                      <p3:X>62</p3:X>
+                      <p3:Y>45</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>61</cv:X>
-                      <cv:Y>44</cv:Y>
+                      <p3:X>61</p3:X>
+                      <p3:Y>44</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>60</cv:X>
-                      <cv:Y>43</cv:Y>
+                      <p3:X>60</p3:X>
+                      <p3:Y>43</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>42</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>42</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>40</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>40</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>37</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>37</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>35</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>35</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>34</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>34</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>32</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>32</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>60</cv:X>
-                      <cv:Y>31</cv:Y>
+                      <p3:X>60</p3:X>
+                      <p3:Y>31</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>61</cv:X>
-                      <cv:Y>30</cv:Y>
+                      <p3:X>61</p3:X>
+                      <p3:Y>30</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>62</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>62</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>64</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>64</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>65</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>65</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>67</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>67</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>68</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>68</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>69</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>69</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>71</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>71</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>72</cv:X>
-                      <cv:Y>30</cv:Y>
+                      <p3:X>72</p3:X>
+                      <p3:Y>30</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>31</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>31</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>33</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>33</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>34</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>34</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>75</cv:X>
-                      <cv:Y>35</cv:Y>
+                      <p3:X>75</p3:X>
+                      <p3:Y>35</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>69</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>69</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>73</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>73</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>74</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>74</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>72</cv:X>
-                      <cv:Y>76</cv:Y>
+                      <p3:X>72</p3:X>
+                      <p3:Y>76</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>71</cv:X>
-                      <cv:Y>77</cv:Y>
+                      <p3:X>71</p3:X>
+                      <p3:Y>77</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>70</cv:X>
-                      <cv:Y>78</cv:Y>
+                      <p3:X>70</p3:X>
+                      <p3:Y>78</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>68</cv:X>
-                      <cv:Y>78</cv:Y>
+                      <p3:X>68</p3:X>
+                      <p3:Y>78</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>67</cv:X>
-                      <cv:Y>79</cv:Y>
+                      <p3:X>67</p3:X>
+                      <p3:Y>79</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>66</cv:X>
-                      <cv:Y>79</cv:Y>
+                      <p3:X>66</p3:X>
+                      <p3:Y>79</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>64</cv:X>
-                      <cv:Y>79</cv:Y>
+                      <p3:X>64</p3:X>
+                      <p3:Y>79</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>63</cv:X>
-                      <cv:Y>78</cv:Y>
+                      <p3:X>63</p3:X>
+                      <p3:Y>78</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>61</cv:X>
-                      <cv:Y>78</cv:Y>
+                      <p3:X>61</p3:X>
+                      <p3:Y>78</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>60</cv:X>
-                      <cv:Y>77</cv:Y>
+                      <p3:X>60</p3:X>
+                      <p3:Y>77</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>76</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>76</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>74</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>74</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>73</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>73</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>57</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>57</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>57</cv:X>
-                      <cv:Y>69</cv:Y>
+                      <p3:X>57</p3:X>
+                      <p3:Y>69</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>57</cv:X>
-                      <cv:Y>68</cv:Y>
+                      <p3:X>57</p3:X>
+                      <p3:Y>68</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>66</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>66</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>58</cv:X>
-                      <cv:Y>65</cv:Y>
+                      <p3:X>58</p3:X>
+                      <p3:Y>65</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>59</cv:X>
-                      <cv:Y>63</cv:Y>
+                      <p3:X>59</p3:X>
+                      <p3:Y>63</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>60</cv:X>
-                      <cv:Y>62</cv:Y>
+                      <p3:X>60</p3:X>
+                      <p3:Y>62</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>61</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>61</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>63</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>63</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>64</cv:X>
-                      <cv:Y>60</cv:Y>
+                      <p3:X>64</p3:X>
+                      <p3:Y>60</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>66</cv:X>
-                      <cv:Y>60</cv:Y>
+                      <p3:X>66</p3:X>
+                      <p3:Y>60</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>67</cv:X>
-                      <cv:Y>60</cv:Y>
+                      <p3:X>67</p3:X>
+                      <p3:Y>60</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>68</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>68</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>70</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>70</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>71</cv:X>
-                      <cv:Y>62</cv:Y>
+                      <p3:X>71</p3:X>
+                      <p3:Y>62</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>72</cv:X>
-                      <cv:Y>63</cv:Y>
+                      <p3:X>72</p3:X>
+                      <p3:Y>63</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>65</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>65</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>73</cv:X>
-                      <cv:Y>66</cv:Y>
+                      <p3:X>73</p3:X>
+                      <p3:Y>66</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>74</cv:X>
-                      <cv:Y>68</cv:Y>
+                      <p3:X>74</p3:X>
+                      <p3:Y>68</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>64</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>64</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>65</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>65</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>66</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>66</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>40</cv:X>
-                      <cv:Y>68</cv:Y>
+                      <p3:X>40</p3:X>
+                      <p3:Y>68</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>39</cv:X>
-                      <cv:Y>69</cv:Y>
+                      <p3:X>39</p3:X>
+                      <p3:Y>69</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>38</cv:X>
-                      <cv:Y>70</cv:Y>
+                      <p3:X>38</p3:X>
+                      <p3:Y>70</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>37</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>37</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>36</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>36</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>35</cv:X>
-                      <cv:Y>72</cv:Y>
+                      <p3:X>35</p3:X>
+                      <p3:Y>72</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>34</cv:X>
-                      <cv:Y>72</cv:Y>
+                      <p3:X>34</p3:X>
+                      <p3:Y>72</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>32</cv:X>
-                      <cv:Y>72</cv:Y>
+                      <p3:X>32</p3:X>
+                      <p3:Y>72</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>31</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>31</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>30</cv:X>
-                      <cv:Y>71</cv:Y>
+                      <p3:X>30</p3:X>
+                      <p3:Y>71</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>29</cv:X>
-                      <cv:Y>70</cv:Y>
+                      <p3:X>29</p3:X>
+                      <p3:Y>70</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>28</cv:X>
-                      <cv:Y>69</cv:Y>
+                      <p3:X>28</p3:X>
+                      <p3:Y>69</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>68</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>68</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>66</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>66</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>65</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>65</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>64</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>64</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>62</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>62</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>59</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>59</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>28</cv:X>
-                      <cv:Y>58</cv:Y>
+                      <p3:X>28</p3:X>
+                      <p3:Y>58</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>29</cv:X>
-                      <cv:Y>57</cv:Y>
+                      <p3:X>29</p3:X>
+                      <p3:Y>57</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>30</cv:X>
-                      <cv:Y>56</cv:Y>
+                      <p3:X>30</p3:X>
+                      <p3:Y>56</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>31</cv:X>
-                      <cv:Y>56</cv:Y>
+                      <p3:X>31</p3:X>
+                      <p3:Y>56</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>32</cv:X>
-                      <cv:Y>55</cv:Y>
+                      <p3:X>32</p3:X>
+                      <p3:Y>55</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>34</cv:X>
-                      <cv:Y>55</cv:Y>
+                      <p3:X>34</p3:X>
+                      <p3:Y>55</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>35</cv:X>
-                      <cv:Y>55</cv:Y>
+                      <p3:X>35</p3:X>
+                      <p3:Y>55</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>36</cv:X>
-                      <cv:Y>56</cv:Y>
+                      <p3:X>36</p3:X>
+                      <p3:Y>56</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>37</cv:X>
-                      <cv:Y>56</cv:Y>
+                      <p3:X>37</p3:X>
+                      <p3:Y>56</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>38</cv:X>
-                      <cv:Y>57</cv:Y>
+                      <p3:X>38</p3:X>
+                      <p3:Y>57</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>39</cv:X>
-                      <cv:Y>58</cv:Y>
+                      <p3:X>39</p3:X>
+                      <p3:Y>58</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>40</cv:X>
-                      <cv:Y>59</cv:Y>
+                      <p3:X>40</p3:X>
+                      <p3:Y>59</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>61</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>61</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>62</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>62</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>43</cv:X>
-                      <cv:Y>30</cv:Y>
+                      <p3:X>43</p3:X>
+                      <p3:Y>30</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>43</cv:X>
-                      <cv:Y>32</cv:Y>
+                      <p3:X>43</p3:X>
+                      <p3:Y>32</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>42</cv:X>
-                      <cv:Y>33</cv:Y>
+                      <p3:X>42</p3:X>
+                      <p3:Y>33</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>42</cv:X>
-                      <cv:Y>35</cv:Y>
+                      <p3:X>42</p3:X>
+                      <p3:Y>35</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>36</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>36</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>40</cv:X>
-                      <cv:Y>37</cv:Y>
+                      <p3:X>40</p3:X>
+                      <p3:Y>37</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>39</cv:X>
-                      <cv:Y>38</cv:Y>
+                      <p3:X>39</p3:X>
+                      <p3:Y>38</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>37</cv:X>
-                      <cv:Y>38</cv:Y>
+                      <p3:X>37</p3:X>
+                      <p3:Y>38</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>36</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>36</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>35</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>35</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>33</cv:X>
-                      <cv:Y>39</cv:Y>
+                      <p3:X>33</p3:X>
+                      <p3:Y>39</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>32</cv:X>
-                      <cv:Y>38</cv:Y>
+                      <p3:X>32</p3:X>
+                      <p3:Y>38</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>30</cv:X>
-                      <cv:Y>38</cv:Y>
+                      <p3:X>30</p3:X>
+                      <p3:Y>38</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>29</cv:X>
-                      <cv:Y>37</cv:Y>
+                      <p3:X>29</p3:X>
+                      <p3:Y>37</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>28</cv:X>
-                      <cv:Y>36</cv:Y>
+                      <p3:X>28</p3:X>
+                      <p3:Y>36</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>35</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>35</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>33</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>33</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>32</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>32</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>30</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>30</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>26</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>26</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>27</cv:X>
-                      <cv:Y>26</cv:Y>
+                      <p3:X>27</p3:X>
+                      <p3:Y>26</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>28</cv:X>
-                      <cv:Y>25</cv:Y>
+                      <p3:X>28</p3:X>
+                      <p3:Y>25</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>29</cv:X>
-                      <cv:Y>24</cv:Y>
+                      <p3:X>29</p3:X>
+                      <p3:Y>24</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>30</cv:X>
-                      <cv:Y>23</cv:Y>
+                      <p3:X>30</p3:X>
+                      <p3:Y>23</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>32</cv:X>
-                      <cv:Y>23</cv:Y>
+                      <p3:X>32</p3:X>
+                      <p3:Y>23</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>33</cv:X>
-                      <cv:Y>22</cv:Y>
+                      <p3:X>33</p3:X>
+                      <p3:Y>22</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>35</cv:X>
-                      <cv:Y>22</cv:Y>
+                      <p3:X>35</p3:X>
+                      <p3:Y>22</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>36</cv:X>
-                      <cv:Y>22</cv:Y>
+                      <p3:X>36</p3:X>
+                      <p3:Y>22</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>37</cv:X>
-                      <cv:Y>23</cv:Y>
+                      <p3:X>37</p3:X>
+                      <p3:Y>23</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>39</cv:X>
-                      <cv:Y>23</cv:Y>
+                      <p3:X>39</p3:X>
+                      <p3:Y>23</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>40</cv:X>
-                      <cv:Y>24</cv:Y>
+                      <p3:X>40</p3:X>
+                      <p3:Y>24</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>41</cv:X>
-                      <cv:Y>25</cv:Y>
+                      <p3:X>41</p3:X>
+                      <p3:Y>25</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>42</cv:X>
-                      <cv:Y>26</cv:Y>
+                      <p3:X>42</p3:X>
+                      <p3:Y>26</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>42</cv:X>
-                      <cv:Y>28</cv:Y>
+                      <p3:X>42</p3:X>
+                      <p3:Y>28</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>43</cv:X>
-                      <cv:Y>29</cv:Y>
+                      <p3:X>43</p3:X>
+                      <p3:Y>29</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                   <cv:ArrayOfPoint>
                     <cv:Point>
-                      <cv:X>91</cv:X>
-                      <cv:Y>83</cv:Y>
+                      <p3:X>91</p3:X>
+                      <p3:Y>83</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>99</cv:X>
-                      <cv:Y>83</cv:Y>
+                      <p3:X>99</p3:X>
+                      <p3:Y>83</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>99</cv:X>
-                      <cv:Y>99</cv:Y>
+                      <p3:X>99</p3:X>
+                      <p3:Y>99</p3:Y>
                     </cv:Point>
                     <cv:Point>
-                      <cv:X>91</cv:X>
-                      <cv:Y>99</cv:Y>
+                      <p3:X>91</p3:X>
+                      <p3:Y>99</p3:Y>
                     </cv:Point>
                   </cv:ArrayOfPoint>
                 </cv:Regions>
@@ -3973,7 +4037,7 @@ Item2 as HarpTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/fib/Stim_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/fib/Stim_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>true</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -3993,7 +4057,7 @@ Item2 as HarpTS)</scr:Expression>
             </Expression>
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="dsp:MatrixWriter">
-                <dsp:Path>C:\behavior_data\428-9-C\000000\2026_03_12\/fib/Raw_Stim_.bin</dsp:Path>
+                <dsp:Path>C:\data\000000_test/fib/Raw_Stim_.bin</dsp:Path>
                 <dsp:Suffix>Timestamp</dsp:Suffix>
                 <dsp:Overwrite>true</dsp:Overwrite>
                 <dsp:Layout>ColumnMajor</dsp:Layout>
@@ -4029,7 +4093,7 @@ Item2 as FlirTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/fib/TS_FLIR_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/fib/TS_FLIR_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>true</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -4038,609 +4102,609 @@ Item2 as FlirTS)</scr:Expression>
             <Expression xsi:type="SubscribeSubject">
               <Name>Green</Name>
             </Expression>
-            <Expression xsi:type="PropertySource" TypeArguments="cv:RoiActivity,p2:Point[][]">
+            <Expression xsi:type="PropertySource" TypeArguments="cv:RoiActivity,p3:Point[][]">
               <MemberName>Regions</MemberName>
               <Value>
                 <ArrayOfPoint>
                   <Point>
-                    <X>75</X>
-                    <Y>37</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>75</X>
-                    <Y>39</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>74</X>
-                    <Y>40</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>74</X>
-                    <Y>42</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>73</X>
-                    <Y>43</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>72</X>
-                    <Y>44</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>71</X>
-                    <Y>45</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>69</X>
-                    <Y>45</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>68</X>
-                    <Y>46</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>67</X>
-                    <Y>46</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>65</X>
-                    <Y>46</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>64</X>
-                    <Y>45</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>62</X>
-                    <Y>45</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>61</X>
-                    <Y>44</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>60</X>
-                    <Y>43</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>59</X>
-                    <Y>42</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>59</X>
-                    <Y>40</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>58</X>
-                    <Y>39</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>58</X>
-                    <Y>37</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>58</X>
-                    <Y>35</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>59</X>
-                    <Y>34</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>59</X>
-                    <Y>32</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>60</X>
-                    <Y>31</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>61</X>
-                    <Y>30</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>62</X>
-                    <Y>29</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>64</X>
-                    <Y>29</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>65</X>
-                    <Y>28</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>67</X>
-                    <Y>28</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>68</X>
-                    <Y>28</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>69</X>
-                    <Y>29</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>71</X>
-                    <Y>29</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>72</X>
-                    <Y>30</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>73</X>
-                    <Y>31</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>74</X>
-                    <Y>33</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>74</X>
-                    <Y>34</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>75</X>
-                    <Y>35</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                 </ArrayOfPoint>
                 <ArrayOfPoint>
                   <Point>
-                    <X>74</X>
-                    <Y>69</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>74</X>
-                    <Y>71</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>73</X>
-                    <Y>73</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>73</X>
-                    <Y>74</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>72</X>
-                    <Y>76</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>71</X>
-                    <Y>77</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>70</X>
-                    <Y>78</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>68</X>
-                    <Y>78</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>67</X>
-                    <Y>79</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>66</X>
-                    <Y>79</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>64</X>
-                    <Y>79</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>63</X>
-                    <Y>78</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>61</X>
-                    <Y>78</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>60</X>
-                    <Y>77</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>59</X>
-                    <Y>76</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>58</X>
-                    <Y>74</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>58</X>
-                    <Y>73</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>57</X>
-                    <Y>71</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>57</X>
-                    <Y>69</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>57</X>
-                    <Y>68</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>58</X>
-                    <Y>66</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>58</X>
-                    <Y>65</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>59</X>
-                    <Y>63</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>60</X>
-                    <Y>62</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>61</X>
-                    <Y>61</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>63</X>
-                    <Y>61</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>64</X>
-                    <Y>60</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>66</X>
-                    <Y>60</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>67</X>
-                    <Y>60</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>68</X>
-                    <Y>61</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>70</X>
-                    <Y>61</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>71</X>
-                    <Y>62</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>72</X>
-                    <Y>63</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>73</X>
-                    <Y>65</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>73</X>
-                    <Y>66</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>74</X>
-                    <Y>68</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                 </ArrayOfPoint>
                 <ArrayOfPoint>
                   <Point>
-                    <X>41</X>
-                    <Y>64</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>41</X>
-                    <Y>65</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>41</X>
-                    <Y>66</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>40</X>
-                    <Y>68</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>39</X>
-                    <Y>69</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>38</X>
-                    <Y>70</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>37</X>
-                    <Y>71</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>36</X>
-                    <Y>71</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>35</X>
-                    <Y>72</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>34</X>
-                    <Y>72</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>32</X>
-                    <Y>72</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>31</X>
-                    <Y>71</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>30</X>
-                    <Y>71</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>29</X>
-                    <Y>70</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>28</X>
-                    <Y>69</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>27</X>
-                    <Y>68</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>26</X>
-                    <Y>66</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>26</X>
-                    <Y>65</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>26</X>
-                    <Y>64</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>26</X>
-                    <Y>62</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>26</X>
-                    <Y>61</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>27</X>
-                    <Y>59</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>28</X>
-                    <Y>58</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>29</X>
-                    <Y>57</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>30</X>
-                    <Y>56</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>31</X>
-                    <Y>56</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>32</X>
-                    <Y>55</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>34</X>
-                    <Y>55</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>35</X>
-                    <Y>55</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>36</X>
-                    <Y>56</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>37</X>
-                    <Y>56</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>38</X>
-                    <Y>57</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>39</X>
-                    <Y>58</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>40</X>
-                    <Y>59</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>41</X>
-                    <Y>61</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>41</X>
-                    <Y>62</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                 </ArrayOfPoint>
                 <ArrayOfPoint>
                   <Point>
-                    <X>43</X>
-                    <Y>30</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>43</X>
-                    <Y>32</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>42</X>
-                    <Y>33</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>42</X>
-                    <Y>35</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>41</X>
-                    <Y>36</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>40</X>
-                    <Y>37</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>39</X>
-                    <Y>38</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>37</X>
-                    <Y>38</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>36</X>
-                    <Y>39</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>35</X>
-                    <Y>39</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>33</X>
-                    <Y>39</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>32</X>
-                    <Y>38</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>30</X>
-                    <Y>38</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>29</X>
-                    <Y>37</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>28</X>
-                    <Y>36</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>27</X>
-                    <Y>35</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>27</X>
-                    <Y>33</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>26</X>
-                    <Y>32</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>26</X>
-                    <Y>30</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>26</X>
-                    <Y>29</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>27</X>
-                    <Y>28</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>27</X>
-                    <Y>26</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>28</X>
-                    <Y>25</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>29</X>
-                    <Y>24</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>30</X>
-                    <Y>23</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>32</X>
-                    <Y>23</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>33</X>
-                    <Y>22</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>35</X>
-                    <Y>22</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>36</X>
-                    <Y>22</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>37</X>
-                    <Y>23</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>39</X>
-                    <Y>23</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>40</X>
-                    <Y>24</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>41</X>
-                    <Y>25</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>42</X>
-                    <Y>26</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>42</X>
-                    <Y>28</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>43</X>
-                    <Y>29</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                 </ArrayOfPoint>
                 <ArrayOfPoint>
                   <Point>
-                    <X>91</X>
-                    <Y>83</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>99</X>
-                    <Y>83</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>99</X>
-                    <Y>99</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                   <Point>
-                    <X>91</X>
-                    <Y>99</Y>
+                    <p3:X>0</p3:X>
+                    <p3:Y>0</p3:Y>
                   </Point>
                 </ArrayOfPoint>
               </Value>
@@ -4758,14 +4822,6 @@ Item2 as FlirTS)</scr:Expression>
                       </Edges>
                     </Workflow>
                   </Expression>
-                  <Expression xsi:type="io:CsvWriter">
-                    <io:FileName>C:\Users\svc_aind_behavior\Documents\FIPSettings\ROIs_G.csv</io:FileName>
-                    <io:Append>false</io:Append>
-                    <io:Overwrite>true</io:Overwrite>
-                    <io:Suffix>None</io:Suffix>
-                    <io:IncludeHeader>true</io:IncludeHeader>
-                  </Expression>
-                  <Expression xsi:type="WorkflowOutput" />
                   <Expression xsi:type="SubscribeSubject">
                     <Name>RoiFile</Name>
                   </Expression>
@@ -4774,14 +4830,22 @@ Item2 as FlirTS)</scr:Expression>
                       <Property Name="FileName" />
                     </PropertyMappings>
                   </Expression>
+                  <Expression xsi:type="io:CsvWriter">
+                    <io:FileName>C:\Users\svc_aind_behavior\Documents\FIPSettings\ROIs_G.csv</io:FileName>
+                    <io:Append>false</io:Append>
+                    <io:Overwrite>true</io:Overwrite>
+                    <io:Suffix>None</io:Suffix>
+                    <io:IncludeHeader>true</io:IncludeHeader>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
                 </Nodes>
                 <Edges>
                   <Edge From="0" To="1" Label="Source1" />
                   <Edge From="1" To="2" Label="Source1" />
-                  <Edge From="2" To="3" Label="Source1" />
+                  <Edge From="2" To="5" Label="Source1" />
                   <Edge From="3" To="4" Label="Source1" />
+                  <Edge From="4" To="5" Label="Source2" />
                   <Edge From="5" To="6" Label="Source1" />
-                  <Edge From="6" To="3" Label="Source2" />
                 </Edges>
               </Workflow>
             </Expression>
@@ -4792,6 +4856,14 @@ Item2 as FlirTS)</scr:Expression>
               <Combinator xsi:type="rx:DelaySubscription">
                 <rx:DueTime>PT0.5S</rx:DueTime>
               </Combinator>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>RoiFile</Name>
+            </Expression>
+            <Expression xsi:type="PropertyMapping">
+              <PropertyMappings>
+                <Property Name="FileName" />
+              </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvReader">
               <io:FileName>C:\Users\svc_aind_behavior\Documents\FIPSettings\ROIs_G.csv</io:FileName>
@@ -4852,7 +4924,7 @@ Item2 as FlirTS)</scr:Expression>
             <Expression xsi:type="MulticastSubject">
               <Name>CurrentRois_G</Name>
             </Expression>
-            <Expression xsi:type="rx:BehaviorSubject" TypeArguments="p2:Point[][]">
+            <Expression xsi:type="rx:BehaviorSubject" TypeArguments="p3:Point[][]">
               <rx:Name>CurrentRois_G</rx:Name>
             </Expression>
             <Expression xsi:type="SubscribeSubject">
@@ -4960,7 +5032,7 @@ Item2 as FlirTS)</scr:Expression>
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/fib/FIP_ROI_.csv</io:FileName>
+              <io:FileName>C:\data\000000_test/fib/FIP_ROI_.csv</io:FileName>
               <io:Append>false</io:Append>
               <io:Overwrite>true</io:Overwrite>
               <io:Suffix>Timestamp</io:Suffix>
@@ -5011,14 +5083,6 @@ Item2 as FlirTS)</scr:Expression>
                 <viz:CellSpan ColumnSpan="3" RowSpan="1" />
                 <viz:CellSpan ColumnSpan="3" RowSpan="1" />
               </viz:CellSpans>
-            </Expression>
-            <Expression xsi:type="SubscribeSubject">
-              <Name>RoiFile</Name>
-            </Expression>
-            <Expression xsi:type="PropertyMapping">
-              <PropertyMappings>
-                <Property Name="FileName" />
-              </PropertyMappings>
             </Expression>
           </Nodes>
           <Edges>
@@ -5165,16 +5229,19 @@ Item2 as FlirTS)</scr:Expression>
             <Edge From="126" To="127" Label="Source1" />
             <Edge From="127" To="128" Label="Source1" />
             <Edge From="128" To="129" Label="Source1" />
-            <Edge From="131" To="132" Label="Source1" />
-            <Edge From="132" To="136" Label="Source1" />
+            <Edge From="129" To="130" Label="Source1" />
+            <Edge From="130" To="131" Label="Source1" />
             <Edge From="133" To="134" Label="Source1" />
-            <Edge From="134" To="135" Label="Source1" />
-            <Edge From="135" To="136" Label="Source2" />
+            <Edge From="134" To="138" Label="Source1" />
+            <Edge From="135" To="136" Label="Source1" />
             <Edge From="136" To="137" Label="Source1" />
-            <Edge From="140" To="141" Label="Source1" />
-            <Edge From="141" To="122" Label="Source1" />
+            <Edge From="137" To="138" Label="Source2" />
+            <Edge From="138" To="139" Label="Source1" />
           </Edges>
         </Workflow>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:TakeUntil" />
       </Expression>
       <Expression xsi:type="GroupWorkflow">
         <Name>HighSpeedVideo</Name>
@@ -5244,7 +5311,7 @@ Item2 as FlirTS)</scr:Expression>
                     </PropertyMappings>
                   </Expression>
                   <Expression xsi:type="io:CsvWriter">
-                    <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior-videos/side_camera_right.csv</io:FileName>
+                    <io:FileName>C:\data\000000_test/behavior-videos/side_camera_right.csv</io:FileName>
                     <io:Append>false</io:Append>
                     <io:Overwrite>true</io:Overwrite>
                     <io:Suffix>Timestamp</io:Suffix>
@@ -5307,12 +5374,12 @@ Item2 as FlirTS)</scr:Expression>
                   </Expression>
                   <Expression xsi:type="Disable">
                     <Builder xsi:type="Combinator">
-                      <Combinator xsi:type="p3:VideoWriter">
-                        <p3:FileName>C:\behavior_data\428-9-A\000003\2024_06_16\/behavior-videos/side_camera_right.avi</p3:FileName>
-                        <p3:Suffix>Timestamp</p3:Suffix>
-                        <p3:Overwrite>true</p3:Overwrite>
-                        <p3:FrameRate>120</p3:FrameRate>
-                        <p3:OutputArguments>-vcodec h264_nvenc -crf 23 -preset fast -b:v 50M</p3:OutputArguments>
+                      <Combinator xsi:type="ffmpeg:VideoWriter">
+                        <ffmpeg:FileName>C:\behavior_data\428-9-A\000003\2024_06_16\/behavior-videos/side_camera_right.avi</ffmpeg:FileName>
+                        <ffmpeg:Suffix>Timestamp</ffmpeg:Suffix>
+                        <ffmpeg:Overwrite>true</ffmpeg:Overwrite>
+                        <ffmpeg:FrameRate>120</ffmpeg:FrameRate>
+                        <ffmpeg:OutputArguments>-vcodec h264_nvenc -crf 23 -preset fast -b:v 50M</ffmpeg:OutputArguments>
                       </Combinator>
                     </Builder>
                   </Expression>
@@ -5330,7 +5397,7 @@ Item2 as FlirTS)</scr:Expression>
                   </Expression>
                   <Expression xsi:type="Combinator">
                     <Combinator xsi:type="cv:VideoWriter">
-                      <cv:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior-videos/side_camera_right.avi</cv:FileName>
+                      <cv:FileName>C:\data\000000_test/behavior-videos/side_camera_right.avi</cv:FileName>
                       <cv:Suffix>Timestamp</cv:Suffix>
                       <cv:Buffered>true</cv:Buffered>
                       <cv:Overwrite>false</cv:Overwrite>
@@ -5441,7 +5508,7 @@ Item2 as FlirTS)</scr:Expression>
                     </PropertyMappings>
                   </Expression>
                   <Expression xsi:type="io:CsvWriter">
-                    <io:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior-videos/bottom_camera.csv</io:FileName>
+                    <io:FileName>C:\data\000000_test/behavior-videos/bottom_camera.csv</io:FileName>
                     <io:Append>false</io:Append>
                     <io:Overwrite>true</io:Overwrite>
                     <io:Suffix>Timestamp</io:Suffix>
@@ -5465,7 +5532,7 @@ Item2 as FlirTS)</scr:Expression>
                   </Expression>
                   <Expression xsi:type="Combinator">
                     <Combinator xsi:type="cv:VideoWriter">
-                      <cv:FileName>C:\behavior_data\428-9-C\000000\2026_03_12\/behavior-videos/bottom_camera.avi</cv:FileName>
+                      <cv:FileName>C:\data\000000_test/behavior-videos/bottom_camera.avi</cv:FileName>
                       <cv:Suffix>Timestamp</cv:Suffix>
                       <cv:Buffered>true</cv:Buffered>
                       <cv:Overwrite>false</cv:Overwrite>
@@ -5531,12 +5598,12 @@ Item2 as FlirTS)</scr:Expression>
                   </Expression>
                   <Expression xsi:type="Disable">
                     <Builder xsi:type="Combinator">
-                      <Combinator xsi:type="p3:VideoWriter">
-                        <p3:FileName>C:\behavior_data\428-9-A\000003\2024_06_16\/behavior-videos/bottom_camera.avi</p3:FileName>
-                        <p3:Suffix>Timestamp</p3:Suffix>
-                        <p3:Overwrite>true</p3:Overwrite>
-                        <p3:FrameRate>120</p3:FrameRate>
-                        <p3:OutputArguments>-vcodec h264_nvenc -crf 23 -preset fast -b:v 50M</p3:OutputArguments>
+                      <Combinator xsi:type="ffmpeg:VideoWriter">
+                        <ffmpeg:FileName>C:\behavior_data\428-9-A\000003\2024_06_16\/behavior-videos/bottom_camera.avi</ffmpeg:FileName>
+                        <ffmpeg:Suffix>Timestamp</ffmpeg:Suffix>
+                        <ffmpeg:Overwrite>true</ffmpeg:Overwrite>
+                        <ffmpeg:FrameRate>120</ffmpeg:FrameRate>
+                        <ffmpeg:OutputArguments>-vcodec h264_nvenc -crf 23 -preset fast -b:v 50M</ffmpeg:OutputArguments>
                       </Combinator>
                     </Builder>
                   </Expression>
@@ -5636,27 +5703,8 @@ Item2 as FlirTS)</scr:Expression>
           </Edges>
         </Workflow>
       </Expression>
-      <Expression xsi:type="ExternalizedMapping">
-        <Property Name="Value" DisplayName="FipCameraSerial" />
-      </Expression>
       <Expression xsi:type="Combinator">
-        <Combinator xsi:type="StringProperty">
-          <Value>23235878</Value>
-        </Combinator>
-      </Expression>
-      <Expression xsi:type="rx:BehaviorSubject">
-        <Name>FipCameraSerial</Name>
-      </Expression>
-      <Expression xsi:type="ExternalizedMapping">
-        <Property Name="Value" DisplayName="RoiFile" />
-      </Expression>
-      <Expression xsi:type="Combinator">
-        <Combinator xsi:type="StringProperty">
-          <Value>C:\Users\svc_aind_behavior\Documents\FIPSettings\ROIs_G.csv</Value>
-        </Combinator>
-      </Expression>
-      <Expression xsi:type="rx:BehaviorSubject">
-        <Name>RoiFile</Name>
+        <Combinator xsi:type="rx:TakeUntil" />
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="osc:CreateUdpClient">
@@ -5666,22 +5714,6 @@ Item2 as FlirTS)</scr:Expression>
           <osc:RemotePort>0</osc:RemotePort>
         </Combinator>
       </Expression>
-      <Expression xsi:type="osc:ReceiveMessage">
-        <osc:Address>/stop</osc:Address>
-        <osc:TypeTag>i</osc:TypeTag>
-        <osc:Connection>OptoFipControl</osc:Connection>
-      </Expression>
-      <Expression xsi:type="Combinator">
-        <Combinator xsi:type="rx:Take">
-          <rx:Count>1</rx:Count>
-        </Combinator>
-      </Expression>
-      <Expression xsi:type="rx:PublishSubject">
-        <Name>StopSignal</Name>
-      </Expression>
-      <Expression xsi:type="SubscribeSubject">
-        <Name>StopSignal</Name>
-      </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="rx:Delay">
           <rx:DueTime>PT1S</rx:DueTime>
@@ -5690,49 +5722,38 @@ Item2 as FlirTS)</scr:Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="rx:TakeUntil" />
       </Expression>
-      <Expression xsi:type="Combinator">
-        <Combinator xsi:type="rx:TakeUntil" />
-      </Expression>
-      <Expression xsi:type="Combinator">
-        <Combinator xsi:type="rx:TakeUntil" />
-      </Expression>
-      <Expression xsi:type="Combinator">
-        <Combinator xsi:type="rx:TakeUntil" />
-      </Expression>
-      <Expression xsi:type="Combinator">
-        <Combinator xsi:type="rx:TakeUntil" />
-      </Expression>
-      <Expression xsi:type="Combinator">
-        <Combinator xsi:type="rx:TakeUntil" />
-      </Expression>
-      <Expression xsi:type="Combinator">
-        <Combinator xsi:type="rx:TakeUntil" />
-      </Expression>
     </Nodes>
     <Edges>
       <Edge From="0" To="1" Label="Source1" />
       <Edge From="1" To="2" Label="Source1" />
+      <Edge From="2" To="5" Label="Source1" />
+      <Edge From="3" To="4" Label="Source1" />
+      <Edge From="4" To="5" Label="Source2" />
+      <Edge From="4" To="6" Label="Source1" />
+      <Edge From="4" To="11" Label="Source2" />
+      <Edge From="4" To="15" Label="Source2" />
+      <Edge From="6" To="7" Label="Source1" />
+      <Edge From="8" To="9" Label="Source1" />
       <Edge From="9" To="10" Label="Source1" />
       <Edge From="10" To="11" Label="Source1" />
       <Edge From="12" To="13" Label="Source1" />
       <Edge From="13" To="14" Label="Source1" />
-      <Edge From="16" To="17" Label="Source1" />
-      <Edge From="17" To="18" Label="Source1" />
+      <Edge From="14" To="15" Label="Source1" />
+      <Edge From="16" To="18" Label="Source1" />
+      <Edge From="17" To="18" Label="Source2" />
+      <Edge From="17" To="20" Label="Source2" />
+      <Edge From="17" To="22" Label="Source2" />
+      <Edge From="17" To="24" Label="Source2" />
+      <Edge From="17" To="26" Label="Source2" />
+      <Edge From="17" To="28" Label="Source2" />
+      <Edge From="17" To="30" Label="Source1" />
       <Edge From="19" To="20" Label="Source1" />
-      <Edge From="3" To="21" Label="Source1" />
-      <Edge From="19" To="21" Label="Source2" />
-      <Edge From="4" To="22" Label="Source1" />
-      <Edge From="19" To="22" Label="Source2" />
-      <Edge From="5" To="23" Label="Source1" />
-      <Edge From="19" To="23" Label="Source2" />
-      <Edge From="6" To="24" Label="Source1" />
-      <Edge From="19" To="24" Label="Source2" />
-      <Edge From="7" To="25" Label="Source1" />
-      <Edge From="19" To="25" Label="Source2" />
-      <Edge From="8" To="26" Label="Source1" />
-      <Edge From="19" To="26" Label="Source2" />
-      <Edge From="15" To="27" Label="Source1" />
-      <Edge From="20" To="27" Label="Source2" />
+      <Edge From="21" To="22" Label="Source1" />
+      <Edge From="23" To="24" Label="Source1" />
+      <Edge From="25" To="26" Label="Source1" />
+      <Edge From="27" To="28" Label="Source1" />
+      <Edge From="29" To="31" Label="Source1" />
+      <Edge From="30" To="31" Label="Source2" />
     </Edges>
   </Workflow>
 </WorkflowBuilder>
