@@ -13,7 +13,7 @@ from fakes import FakeTeensy, free_udp_port, make_fake_bonsai
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="fake Bonsai uses a shebang")
 
 
-def _setup(tmp_path, firmware="1.1.0"):
+def _setup(tmp_path, firmware="1.2.0"):
     osc = free_udp_port()
     teensy = FakeTeensy(firmware=firmware)
     cfg = load_config()
@@ -35,6 +35,7 @@ def _record(**kw):
         mode_name="p: OptoStim 20 Hz",
         pulse_width_us=15000,
         trials=20,
+        stim_duration_s=2.0,
         laser_power_mw=5.0,
         weight_prior_g=25.1,
         roi_to_fiber={"ROI0": "Fiber 2", "ROI1": "Fiber 0", "ROI2": None, "ROI3": None},
@@ -50,7 +51,7 @@ def test_full_session(tmp_path):
     run = SessionRunner(cfg, rig, on_status=status.append)
     run.start(_record())
     assert run.state == State.RUNNING
-    assert teensy.received[0] == "p15000,20"
+    assert teensy.received[0] == "p15000,20,2"
     assert run.expected_end is not None
     run.stop()
     assert run.state == State.STOPPED
@@ -73,8 +74,10 @@ def test_full_session(tmp_path):
     patch = [c for c in stream.configurations if type(c).__name__ == "PatchCordConfig"][0]
     assert len(patch.channels) == 4
     epoch = acq.stimulus_epochs[0]
-    assert epoch.code.version == "1.1.0"
+    assert epoch.code.version == "1.2.0"
     assert epoch.code.parameters.number_pulse_trains == [20]
+    assert [float(d) for d in epoch.code.parameters.pulse_train_duration] == [2.0]
+    assert float(epoch.code.parameters.pulse_train_interval) == 28.0
     assert float(epoch.configurations[0].power) == 5.0
     assert "all good" in acq.notes
     assert "terminated" not in acq.notes  # fake Bonsai exited by itself after /stop
@@ -100,6 +103,7 @@ def test_wrong_firmware_aborts(tmp_path):
         dict(roi_to_fiber={"ROI0": None}),
         dict(roi_to_fiber={"ROI0": "Fiber 1", "ROI1": "Fiber 1"}),
         dict(pulse_width_us=20000),
+        dict(stim_duration_s=30.0),
     ],
 )
 def test_validation_rejects_bad_forms(tmp_path, bad):

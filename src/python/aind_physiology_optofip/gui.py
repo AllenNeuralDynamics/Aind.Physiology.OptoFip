@@ -92,6 +92,11 @@ class MainWindow(QMainWindow):
         self.pulse_width.setSpecialValueText("sketch default")
         self.pulse_width.setSuffix(" µs")
         self.trials = QSpinBox()
+        self.stim_duration = QDoubleSpinBox()
+        self.stim_duration.setDecimals(2)
+        self.stim_duration.setSingleStep(0.05)
+        self.stim_duration.setSuffix(" s")
+        self.stim_duration.setSpecialValueText("sketch default")
         self.laser_power = QDoubleSpinBox()
         self.laser_power.setRange(0, 1000)
         self.laser_power.setDecimals(2)
@@ -107,6 +112,7 @@ class MainWindow(QMainWindow):
         form.addRow("Mode", self.mode)
         form.addRow("Pulse width", self.pulse_width)
         form.addRow("Trials (OptoTrialN)", self.trials)
+        form.addRow("Stim duration", self.stim_duration)
         form.addRow("Laser power", self.laser_power)
         form.addRow("Weight before", self.weight_prior)
         left.addWidget(form_box)
@@ -244,6 +250,13 @@ class MainWindow(QMainWindow):
         self.trials.setRange(1, m.max_trials)
         self.trials.setValue(m.default_trials)
         self.trials.setToolTip("Number of trial loops; each loop runs all five frequencies" if m.command == "n" else "")
+        self.stim_duration.setRange(0, m.max_duration_s)
+        self.stim_duration.setToolTip(
+            f"Pulse-train duration, {m.min_duration_s:g}–{m.max_duration_s:g} s; 'sketch default' uses the "
+            "value in the sketch. Each trial stays 30 s long."
+            if m.accepts_duration
+            else "This mode sweeps its own train durations"
+        )
         self._apply_enabled()
 
     def _apply_enabled(self) -> None:
@@ -255,6 +268,7 @@ class MainWindow(QMainWindow):
             w.setEnabled(idle)
         self.pulse_width.setEnabled(idle and m.pulse_width != "none")
         self.trials.setEnabled(idle and m.accepts_trials)
+        self.stim_duration.setEnabled(idle and m.accepts_duration)
         self.laser_power.setEnabled(idle and m.opto)
         self.start_btn.setEnabled(idle and self.rig is not None)
         self.stop_btn.setEnabled(state == State.RUNNING and not self._busy)
@@ -269,6 +283,7 @@ class MainWindow(QMainWindow):
             mode_name=m.name,
             pulse_width_us=(self.pulse_width.value() or None) if m.pulse_width != "none" else None,
             trials=self.trials.value() if m.accepts_trials else None,
+            stim_duration_s=(self.stim_duration.value() or None) if m.accepts_duration else None,
             laser_power_mw=(self.laser_power.value() or None) if m.opto else None,
             weight_prior_g=self.weight_prior.value() or None,
             roi_to_fiber={roi: (c.currentText() if c.currentText() != NO_FIBER else None) for roi, c in self.roi_combos.items()},

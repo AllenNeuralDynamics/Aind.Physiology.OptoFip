@@ -50,7 +50,7 @@ def test_gui_session(app, tmp_path, monkeypatch):
     w.mode.setCurrentText("c: Continuous photometry, no stim")
     assert not w.laser_power.isEnabled() and not w.trials.isEnabled() and not w.pulse_width.isEnabled()
     w.mode.setCurrentText("w: Train duration sweep, 40 Hz, 1 ms fixed")
-    assert w.trials.isEnabled() and not w.pulse_width.isEnabled()
+    assert w.trials.isEnabled() and not w.pulse_width.isEnabled() and not w.stim_duration.isEnabled()
     w.mode.setCurrentText("m: OptoStim 20 Hz, 5 amplitudes")
     assert w.trials.value() == 25
     w.mode.setCurrentText("p: OptoStim 20 Hz")
@@ -60,6 +60,7 @@ def test_gui_session(app, tmp_path, monkeypatch):
     w.experimenter.setCurrentText("Kenta Hagihara")
     w.pulse_width.setValue(15000)
     w.trials.setValue(20)
+    w.stim_duration.setValue(2.0)
     w.laser_power.setValue(5.0)
     w.weight_prior.setValue(25.1)
     w.roi_combos["ROI0"].setCurrentText("Fiber 2")
@@ -69,7 +70,7 @@ def test_gui_session(app, tmp_path, monkeypatch):
     w.start_btn.click()
     _wait(app, lambda: w.runner and w.runner.state == State.RUNNING and w.stop_btn.isEnabled())
     assert not w.start_btn.isEnabled() and not w.subject.isEnabled()
-    assert teensy.received[0] == "p15000,20"
+    assert teensy.received[0] == "p15000,20,2"
     _wait(app, lambda: "del4: 50" in w.log.toPlainText())
     time.sleep(1.1)
     _wait(app, lambda: "Elapsed" in w.clock.text())

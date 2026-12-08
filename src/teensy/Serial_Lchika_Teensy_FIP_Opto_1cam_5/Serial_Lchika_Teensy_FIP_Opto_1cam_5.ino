@@ -9,11 +9,16 @@
 // 251015 refactoring, mode n bug-fix
 // 261207 FW_VERSION reported on every command; trial number settable from serial
 //        ("<key><pulsewidth>,<trials>", e.g. "p15000,40", "n0,20"); mode "z" calib-light loop fix
+// 261208 FW 1.2.0: pulse-train duration settable from serial ("<key><pw>,<trials>,<seconds>")
 //
 // Serial protocol (from the OptoFip GUI or the serial monitor)
 //   <key>                     e.g. "p"          defaults from this sketch
 //   <key><pulsewidth>         e.g. "p15000"     pulse width in us (0 = default)
 //   <key><pulsewidth>,<N>     e.g. "p0,20"      also overrides OptoTrialN (N > 0)
+//   <key><pw>,<N>,<sec>       e.g. "p0,0,2.0"   also overrides OptoDuration (0 < sec < TrialLength);
+//                                               OptoInterval = TrialLength - OptoDuration, so a trial
+//                                               stays TrialLength long. Ignored by "u" and "w",
+//                                               which sweep their own durations. 0 = default.
 //   s                                           stop (read between trials)
 //
 // Operation Modes
@@ -35,7 +40,7 @@
 
 // Bump on every change that affects stimulation or timing; it is written into the
 // acquisition metadata, so it must match the .hex flashed on the Teensy.
-const char FW_VERSION[] = "1.1.0";
+const char FW_VERSION[] = "1.2.0";
 
 ///////////////////////////////////////
 
@@ -136,6 +141,16 @@ void loop() {
     if (trialN > 0) {
       OptoTrialN = trialN;
     }
+    float durationS = 0;           // optional ",<seconds>" after the trial number
+    if (Serial.peek() == ',') {
+      Serial.read();
+      durationS = Serial.parseFloat();
+    }
+    bool durationSet = durationS > 0 && durationS < TrialLength && key != 'u' && key != 'w';
+    if (durationSet) {
+      OptoDuration = durationS;
+      OptoInterval = TrialLength - OptoDuration;
+    }
     if (isAlpha(key)) {
       Serial.println("");
       Serial.print("firmware_version: ");
@@ -143,6 +158,13 @@ void loop() {
       if (trialN > 0) {
         Serial.print("Received trial number ");
         Serial.println(trialN);
+      }
+      if (durationSet) {
+        Serial.print("Received stim duration ");
+        Serial.println(OptoDuration);
+      } else if (durationS != 0) {
+        Serial.print("Received stim duration ignored: ");
+        Serial.println(durationS);
       }
     }
 

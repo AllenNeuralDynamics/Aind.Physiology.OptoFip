@@ -19,7 +19,7 @@ teensy:
   stop_ack: Experiment Manually Stopped     # printed by the sketch once it has stopped
   stop_timeout_s: 200     # "s" is only read between trial loops ("n": up to 5 x 30 s)
   line_ending: ""         # the sketch reads one char + Serial.parseInt(); no newline needed
-  firmware_version: "1.1.0"   # FW_VERSION in the sketch; the GUI refuses to start on a mismatch
+  firmware_version: "1.2.0"   # FW_VERSION in the sketch; the GUI refuses to start on a mismatch
   block_end_key: del4     # last line of the parameter dump
   code_url: https://github.com/AllenNeuralDynamics/Aind.Physiology.OptoFip
   code_name: src/teensy/Serial_Lchika_Teensy_FIP_Opto_1cam_5
@@ -60,8 +60,11 @@ rois: [ROI0, ROI1, ROI2, ROI3]
 implant_fibers: [Fiber 0, Fiber 1, Fiber 2, Fiber 3]
 
 # GUI mode dropdown, taken from src/teensy/Serial_Lchika_Teensy_FIP_Opto_1cam_5.ino
-# Sent to the Teensy as "<command>", "<command><pulse width in us>" or "<command><pw>,<trials>".
+# Sent to the Teensy as "<command>", "<command><pw>", "<command><pw>,<trials>" or "<command><pw>,<trials>,<seconds>".
 #   trials: shows the trial number (OptoTrialN) input; default = opto. default_trials: sketch default.
+#   stim duration (OptoDuration, s): shown for opto modes except the duration sweeps "u"/"w";
+#     min_duration_s gives at least one pulse at the mode's lowest frequency, max 29 s (< TrialLength 30 s).
+#   Full command: "<command><pw>,<trials>,<seconds>" (FW >= 1.2.0), 0 = sketch default.
 #   pulse_width: none | optional   (optional -> number input in the GUI; empty = sketch default)
 #   max/min_pulse_width_us: limits that keep the sketch's delayMicroseconds() arguments >= 0
 #     (del1 - PulseW + del3 >= 0, del1 - 2*PulseW >= 0 for 40 Hz, PulseW - del3 >= 0 in "n")
@@ -79,6 +82,7 @@ modes:
     command: "o"
     pulse_width: optional
     max_pulse_width_us: 15150
+    min_duration_s: 0.1
   - name: "p: OptoStim 20 Hz"
     command: "p"
     pulse_width: optional
@@ -87,16 +91,19 @@ modes:
     command: "q"
     pulse_width: optional
     max_pulse_width_us: 15150
+    min_duration_s: 0.2
   - name: "r: OptoStim 1 Hz"
     command: "r"
     pulse_width: optional
     max_pulse_width_us: 15150
     pulse_frequency_hz: 1.0
+    min_duration_s: 1.0
   - name: "v: OptoStim 40 Hz, uneven ISI 13/32 ms"
     command: "v"
     pulse_width: optional
     max_pulse_width_us: 7575
     pulse_frequency_hz: 40.0
+    min_duration_s: 0.05
   - name: "m: OptoStim 20 Hz, 5 amplitudes"
     command: "m"
     pulse_width: optional
@@ -111,6 +118,7 @@ modes:
     min_pulse_width_us: 300
     max_pulse_width_us: 7575
     trains_rule: each_condition
+    min_duration_s: 1.0     # the 1 Hz block needs >= 1 s
   - name: "u: Train duration sweep, 20 Hz"
     command: "u"
     pulse_width: optional

@@ -99,7 +99,7 @@ class SessionRunner:
     def validate(self, rec: SessionRecord) -> ModeSettings:
         validate_subject_id(rec.subject_id)
         mode = mode_by_name(self.cfg, rec.mode_name)
-        rec.teensy_command = mode.build_command(rec.pulse_width_us, rec.trials)  # raises on bad values
+        rec.teensy_command = mode.build_command(rec.pulse_width_us, rec.trials, rec.stim_duration_s)  # raises on bad values
         if not rec.experimenter.strip():
             raise SessionError("Experimenter is empty")
         if mode.opto and rec.laser_power_mw is None:

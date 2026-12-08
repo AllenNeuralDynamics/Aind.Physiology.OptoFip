@@ -14,9 +14,9 @@ Received command {key} {pw_text}\r
 pulse_frequency: 20.0,\r
 number_pulse_trains: {trials},\r
 pulse_width: {pw},\r
-pulse_train_duration: 0.50,\r
+pulse_train_duration: {duration:.2f},\r
 fixed_pulse_train_interval: true,\r
-pulse_train_interval: 29.50,\r
+pulse_train_interval: {interval:.2f},\r
 baseline_duration: 120,\r
 Signal Ch_Exc: 4095,\r
 Isosbestic Ch_Exc: 4095,\r
@@ -29,7 +29,7 @@ del4: 50\r
 
 
 class FakeTeensy:
-    def __init__(self, firmware="1.1.0", stop_delay=0.3):
+    def __init__(self, firmware="1.2.0", stop_delay=0.3):
         self.firmware = firmware
         self.stop_delay = stop_delay
         self.received = []
@@ -65,8 +65,9 @@ class FakeTeensy:
                 time.sleep(self.stop_delay)  # "finishing the current trial"
                 conn.sendall(b"s\r\n\r\nExperiment Manually Stopped_____________\r\n")
                 continue
-            m = re.match(r"([a-z])(\d*)(?:,(\d+))?", cmd)
+            m = re.match(r"([a-z])(\d*)(?:,(\d+))?(?:,([\d.]+))?", cmd)
             key, pw, trials = m.group(1), int(m.group(2) or 0), int(m.group(3) or 0)
+            duration = float(m.group(4) or 0) or 0.5
             conn.sendall(
                 TEMPLATE.format(
                     key=key,
@@ -75,6 +76,8 @@ class FakeTeensy:
                     pw_text=f"with pulsewidth value {pw}" if pw else "without pulsewidth value",
                     trials=trials or 40,
                     pw=pw or 5000,
+                    duration=duration,
+                    interval=30 - duration,
                 ).encode()
             )
 

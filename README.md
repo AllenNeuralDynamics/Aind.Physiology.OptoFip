@@ -98,7 +98,9 @@ uv run optofip
 ```
 
 Select the rig (green/red), fill in subject, experimenter, mode, pulse width, trials,
-laser power, weight and the ROI-to-fiber map, then press **Start**. The GUI
+stim (pulse-train) duration, laser power, weight and the ROI-to-fiber map, then press **Start**.
+The GUI sends `<mode><pulse width us>,<trials>,<duration s>` to the Teensy (FW >= 1.2.0);
+empty fields keep the sketch defaults. The GUI
 
 1. creates `<data_root>/<subject_id>_<YYYY-MM-DD_hh-mm-ss>/` (AIND v2 asset name),
 2. launches Bonsai with `-p:RootPath=<session> -p:FipCameraSerial=<serial> -p:RoiFile=<file>`,

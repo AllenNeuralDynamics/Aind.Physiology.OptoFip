@@ -151,6 +151,20 @@ def test_pulse_width_limits():
     assert _mode("w").build_command(5000) == "w"  # fixed 1 ms in the sketch
 
 
+def test_stim_duration_in_command():
+    import pytest as _pytest
+
+    assert _mode("p").build_command(None, None, 2.0) == "p0,0,2"
+    assert _mode("p").build_command(15000, 20, 1.5) == "p15000,20,1.5"
+    assert _mode("p").build_command(15000, 20, 0) == "p15000,20"  # 0 = sketch default
+    assert _mode("u").build_command(None, 6, 2.0) == "u0,6"  # duration sweep: no override
+    assert _mode("c").build_command(None, None, 2.0) == "c"
+    with _pytest.raises(ValueError):
+        _mode("r").build_command(None, None, 0.5)  # 1 Hz needs >= 1 s for one pulse
+    with _pytest.raises(ValueError):
+        _mode("p").build_command(None, None, 30)  # must stay below the 30 s trial
+
+
 def test_trials_in_command():
     assert _mode("p").build_command(None, 20) == "p0,20"
     assert _mode("p").build_command(15000, 20) == "p15000,20"

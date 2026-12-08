@@ -44,6 +44,9 @@ class ModeSettings(BaseModel):
     trials: Optional[bool] = None   # trial number input in the GUI; default: same as `opto`
     default_trials: int = 40        # OptoTrialN default in the sketch ("m": 25)
     max_trials: int = 1000
+    stim_duration: Optional[bool] = None  # pulse-train duration input; default: opto and not a duration sweep
+    min_duration_s: float = 0.05    # at least one pulse at the mode's lowest frequency
+    max_duration_s: float = 29.0    # must stay below TrialLength (30 s) in the sketch
     pulse_frequency_hz: Optional[float] = None
     trains_rule: Literal["as_reported", "each_condition", "cycle"] = "as_reported"
     extra_parameters: dict = {}
@@ -52,8 +55,20 @@ class ModeSettings(BaseModel):
     def accepts_trials(self) -> bool:
         return self.opto if self.trials is None else self.trials
 
-    def build_command(self, pulse_width_us: Optional[int] = None, trials: Optional[int] = None) -> str:
-        """Teensy command: "p", "p15000", or "p15000,20" / "p0,20" (0 = sketch default pulse width).
+    @property
+    def accepts_duration(self) -> bool:
+        if self.stim_duration is not None:
+            return self.stim_duration
+        return self.opto and self.trains_rule != "cycle"  # "u"/"w" sweep their own durations
+
+    def build_command(
+        self,
+        pulse_width_us: Optional[int] = None,
+        trials: Optional[int] = None,
+        duration_s: Optional[float] = None,
+    ) -> str:
+        """Teensy command (FW >= 1.2.0):
+        "p", "p15000", "p15000,20", "p0,20" or "p15000,20,2" / "p0,0,2" (0 = sketch default).
 
         Raises ValueError for values the sketch cannot handle safely.
         """
@@ -70,10 +85,23 @@ class ModeSettings(BaseModel):
         elif self.pulse_width == "required":
             raise ValueError(f"{self.name}: pulse width is required")
 
+        n = 0
         if trials is not None and self.accepts_trials:
             if not 1 <= int(trials) <= self.max_trials:
                 raise ValueError(f"{self.name}: trial number {trials} is outside 1-{self.max_trials}")
-            return f"{self.command}{pw},{int(trials)}"
+            n = int(trials)
+
+        if duration_s == 0:
+            duration_s = None
+        if duration_s is not None and self.accepts_duration:
+            if not self.min_duration_s <= float(duration_s) <= self.max_duration_s:
+                raise ValueError(
+                    f"{self.name}: stim duration {duration_s} s is outside "
+                    f"{self.min_duration_s:g}-{self.max_duration_s:g} s"
+                )
+            return f"{self.command}{pw},{n},{float(duration_s):g}"
+        if n:
+            return f"{self.command}{pw},{n}"
         return f"{self.command}{pw}" if pw else self.command
 
 

@@ -50,6 +50,7 @@ class SessionRecord:
     teensy_command: str = ""
     pulse_width_us: Optional[int] = None
     trials: Optional[int] = None
+    stim_duration_s: Optional[float] = None
     laser_power_mw: Optional[float] = None
     weight_prior_g: Optional[float] = None
     weight_post_g: Optional[float] = None
