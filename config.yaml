@@ -1,7 +1,7 @@
 # OptoFip acquisition GUI settings. Edit this file, not the code.
 # Relative paths are resolved against the repository root (this file's folder).
 
-data_root: D:/data                      # TODO: session folders are created here
+data_root: C:/data                      # TODO: session folders are created here
 timezone: America/Los_Angeles
 
 bonsai:
@@ -31,8 +31,8 @@ rigs:
   green:
     instrument_pattern: templates/*OptoGreen*_instrument.json
     osc_port: 2323
-    teensy_port: COM5                                  # TODO: green Teensy
-    teensy_usb_serial:                                 # optional, more robust than the COM number (see optofip-check)
+    teensy_port: COM3                                  # TODO: green Teensy
+    teensy_usb_serial: "13414970"                         # optional, more robust than the COM number (see optofip-check)
     teensy_baud: 9600   # USB serial; the value is ignored by the Teensy
     detector: Green CMOS
     roi_file: C:/Users/svc_aind_behavior/Documents/FIPSettings/ROIs_G.csv
@@ -44,8 +44,8 @@ rigs:
   red:
     instrument_pattern: templates/*OptoRed*_instrument.json
     osc_port: 2323
-    teensy_port: COM6                                  # TODO: red Teensy
-    teensy_usb_serial:
+    teensy_port: COM5                                  # TODO: red Teensy
+    teensy_usb_serial: "12364150"
     teensy_baud: 9600   # USB serial; the value is ignored by the Teensy
     detector: Red CMOS
     roi_file: C:/Users/svc_aind_behavior/Documents/FIPSettings/ROIs_R.csv   # TODO: confirm file name
@@ -132,7 +132,10 @@ modes:
     opto: false
 
 experimenters:
-  - TODO Name
+  - bryanm
+  - nuribe
+  - kenta.hagihara
+  - ghost in the shell
 
 acquisition_type: FIP_optostim
 weight_unit: gram
