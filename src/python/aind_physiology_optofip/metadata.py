@@ -55,6 +55,7 @@ class SessionRecord:
     weight_prior_g: Optional[float] = None
     weight_post_g: Optional[float] = None
     roi_to_fiber: dict[str, Optional[str]] = field(default_factory=dict)  # "ROI0" -> "Fiber 2" / None
+    roi_measurement: dict[str, Optional[str]] = field(default_factory=dict)  # "ROI0" -> "calcium" / None
     notes: str = ""
     session_dir: str = ""
     session_start: Optional[datetime] = None  # folder created / Bonsai launched
@@ -95,7 +96,25 @@ def _gui_code_version() -> tuple[Optional[str], Optional[str]]:
     return pkg_version, commit
 
 
+def _emission_wavelength(rig: ActiveRig) -> Optional[int]:
+    """Center wavelength of the rig's collection filter (e.g. 525 nm green, 630 nm red)."""
+    name = rig.settings.collection_filter
+    if not name:
+        return None
+    try:
+        wl = _component(rig, name).get("center_wavelength")
+    except KeyError:
+        return None
+    return wl if isinstance(wl, int) else None
+
+
+def _roi_index(cfg: AppConfig, roi: str) -> int:
+    return cfg.rois.index(roi)
+
+
 def _photometry_stream(cfg: AppConfig, rig: ActiveRig, rec: SessionRecord) -> DataStream:
+    """AIND FIP layout: one PatchCordConfig per connected "Patch Cord i" with channels
+    Fiber_i_<Color> and Fiber_i_Isosbestic; i is the ROI index (column in the fib data)."""
     s = rig.settings
     exposure = photometry_exposure_us(rec.teensy_params)
     detector = DetectorConfig(
@@ -104,25 +123,35 @@ def _photometry_stream(cfg: AppConfig, rig: ActiveRig, rec: SessionRecord) -> Da
         exposure_time=Decimal(str(exposure)) if exposure is not None else None,
         exposure_time_unit=TimeUnit.US,
     )
+    emission = _emission_wavelength(rig)
+    wl = dict(emission_wavelength=emission, emission_wavelength_unit="nanometer") if emission else {}
+
     connected = {roi: fib for roi, fib in rec.roi_to_fiber.items() if fib}
-    channels: list[Channel] = []
+    patch_configs: list[PatchCordConfig] = []
     connections: list[Connection] = []
-    for roi, fiber in connected.items():
-        connections.append(
-            Connection(source_device=cfg.patch_cord, source_port=roi, target_device=fiber, send_and_receive=True)
-        )
-        channels.append(
-            Channel(
-                channel_name=f"{roi}_{fiber}_signal",
-                detector=detector,
-                light_sources=[LightEmittingDiodeConfig(device_name=s.signal_led)],
-            )
-        )
-        channels.append(
-            Channel(
-                channel_name=f"{roi}_{fiber}_isosbestic",
-                detector=detector,
-                light_sources=[LightEmittingDiodeConfig(device_name=s.iso_led)],
+    for roi, fiber in sorted(connected.items(), key=lambda kv: _roi_index(cfg, kv[0])):
+        i = _roi_index(cfg, roi)
+        cord = cfg.patch_cord_for(roi)
+        connections.append(Connection(source_device=cord, target_device=fiber, send_and_receive=True))
+        patch_configs.append(
+            PatchCordConfig(
+                device_name=cord,
+                channels=[
+                    Channel(
+                        channel_name=f"Fiber_{i}_{s.signal_color}",
+                        intended_measurement=(rec.roi_measurement.get(roi) or None),
+                        detector=detector,
+                        light_sources=[LightEmittingDiodeConfig(device_name=s.signal_led)],
+                        **wl,
+                    ),
+                    Channel(
+                        channel_name=f"Fiber_{i}_Isosbestic",
+                        intended_measurement="control",
+                        detector=detector,
+                        light_sources=[LightEmittingDiodeConfig(device_name=s.iso_led)],
+                        **wl,
+                    ),
+                ],
             )
         )
     unused = [roi for roi in cfg.rois if roi not in connected]
@@ -137,20 +166,26 @@ def _photometry_stream(cfg: AppConfig, rig: ActiveRig, rec: SessionRecord) -> Da
         ),
         Code(url=REPO_URL, name="OptoFip GUI", version=pkg_version or "unknown", commit_hash=commit),
     ]
-    notes = f"Bonsai workflow {cfg.bonsai.workflow.name}; ROI file {s.roi_file}"
+    notes = f"Bonsai workflow {cfg.bonsai.workflow.name}; ROI file {s.roi_file}; Patch Cord i is ROI i"
     if unused:
-        notes += f"; ROIs without a fiber: {', '.join(unused)}"
+        notes += f"; not connected: {', '.join(cfg.patch_cord_for(r) for r in unused)}"
     return DataStream(
         stream_start_time=rec.session_start,
         stream_end_time=rec.session_end,
         modalities=[Modality.FIB, Modality.BEHAVIOR_VIDEOS],
-        active_devices=[s.detector, s.signal_led, s.iso_led, cfg.patch_cord, "Teensy", *connected.values()]
+        active_devices=[
+            s.detector,
+            s.signal_led,
+            s.iso_led,
+            *[cfg.patch_cord_for(r) for r in sorted(connected, key=lambda r: _roi_index(cfg, r))],
+            "Teensy",
+            *connected.values(),
+        ]
         + _behavior_camera_names(rig),
         configurations=[
             LightEmittingDiodeConfig(device_name=s.signal_led),
             LightEmittingDiodeConfig(device_name=s.iso_led),
-            detector,
-            *([PatchCordConfig(device_name=cfg.patch_cord, channels=channels)] if channels else []),
+            *patch_configs,
         ],
         connections=connections,
         code=code,
@@ -158,16 +193,31 @@ def _photometry_stream(cfg: AppConfig, rig: ActiveRig, rec: SessionRecord) -> Da
     )
 
 
+def _laser_patch_cord(rig: ActiveRig) -> Optional[str]:
+    """Patch cord the opto laser fiber feeds, from instrument.json connections."""
+    for c in rig.instrument.raw.get("connections") or []:
+        if c.get("source_device") == rig.settings.opto_laser_fiber:
+            return c.get("target_device")
+    return None
+
+
 def _stimulus_epoch(cfg: AppConfig, rig: ActiveRig, mode: ModeSettings, rec: SessionRecord) -> StimulusEpoch:
     s = rig.settings
     laser = _component(rig, s.opto_laser)
     opto = build_opto_stimulation(mode, rec.teensy_params)
+    cord = _laser_patch_cord(rig)
+    target = None
+    if cord in cfg.patch_cords:
+        target = rec.roi_to_fiber.get(cfg.rois[cfg.patch_cords.index(cord)])
+    notes = f"Stopped by {rec.stopped_by or 'unknown'}"
+    if cord:
+        notes += f"; laser delivered through {cord}" + (f" to {target}" if target else " (no mouse fiber connected)")
     return StimulusEpoch(
         stimulus_start_time=rec.stim_start or rec.session_start,
         stimulus_end_time=rec.session_end,
         stimulus_name=mode.name,
         stimulus_modalities=[StimulusModality.OPTOGENETICS],
-        active_devices=[s.opto_laser, s.opto_laser_fiber, cfg.patch_cord, "Teensy"],
+        active_devices=[s.opto_laser, s.opto_laser_fiber, *([cord] if cord else []), "Teensy"],
         configurations=[
             LaserConfig(
                 device_name=s.opto_laser,
@@ -183,7 +233,7 @@ def _stimulus_epoch(cfg: AppConfig, rig: ActiveRig, mode: ModeSettings, rec: Ses
             version=rec.firmware_version or "unknown",
             parameters=opto,
         ),
-        notes=f"Stopped by {rec.stopped_by or 'unknown'}",
+        notes=notes,
     )
 
 

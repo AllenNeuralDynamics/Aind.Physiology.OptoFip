@@ -117,15 +117,25 @@ class MainWindow(QMainWindow):
         form.addRow("Weight before", self.weight_prior)
         left.addWidget(form_box)
 
-        roi_box = QGroupBox("Fiber connection (ROI on the FIP camera → mouse fiber)")
+        roi_box = QGroupBox("Fiber connection (ROI / patch cord → mouse fiber, measured signal)")
         roi_grid = QGridLayout(roi_box)
+        roi_grid.addWidget(QLabel("<b>ROI</b>"), 0, 0)
+        roi_grid.addWidget(QLabel("<b>Mouse fiber</b>"), 0, 1)
+        roi_grid.addWidget(QLabel("<b>Measurement</b>"), 0, 2)
         self.roi_combos: dict[str, QComboBox] = {}
+        self.measurement_combos: dict[str, QComboBox] = {}
         for i, roi in enumerate(cfg.rois):
             combo = QComboBox()
             combo.addItems([NO_FIBER, *cfg.implant_fibers])
-            roi_grid.addWidget(QLabel(roi), i // 2, (i % 2) * 2)
-            roi_grid.addWidget(combo, i // 2, (i % 2) * 2 + 1)
+            meas = QComboBox()
+            meas.setEditable(True)
+            meas.addItems(["", *cfg.measurements])
+            meas.setToolTip("Intended measurement of the signal channel (isosbestic is always 'control')")
+            roi_grid.addWidget(QLabel(f"{roi} ({cfg.patch_cords[i]})"), i + 1, 0)
+            roi_grid.addWidget(combo, i + 1, 1)
+            roi_grid.addWidget(meas, i + 1, 2)
             self.roi_combos[roi] = combo
+            self.measurement_combos[roi] = meas
         left.addWidget(roi_box)
 
         notes_box = QGroupBox("Notes")
@@ -200,6 +210,10 @@ class MainWindow(QMainWindow):
             v = s.value(f"roi/{roi}")
             if v and combo.findText(v) >= 0:
                 combo.setCurrentText(v)
+        for roi, meas in self.measurement_combos.items():
+            v = s.value(f"measurement/{roi}")
+            if v is not None:
+                meas.setCurrentText(v)
 
     def _save_settings(self) -> None:
         s = self.settings
@@ -208,11 +222,17 @@ class MainWindow(QMainWindow):
         s.setValue("mode", self.mode.currentText())
         for roi, combo in self.roi_combos.items():
             s.setValue(f"roi/{roi}", combo.currentText())
+        for roi, meas in self.measurement_combos.items():
+            s.setValue(f"measurement/{roi}", meas.currentText())
 
     # ------------------------------------------------------------------ rig / mode
     def _on_rig_changed(self, name: str) -> None:
         try:
             self.rig = load_rig(self.cfg, name)
+            default = self.rig.settings.default_measurement or ""
+            for meas in self.measurement_combos.values():
+                if not meas.currentText():
+                    meas.setCurrentText(default)
             roi = self.rig.settings.roi_file
             roi_ok = roi.is_file()
             try:
@@ -264,7 +284,7 @@ class MainWindow(QMainWindow):
         idle = state == State.IDLE and not self._busy
         m = self._current_mode()
         for w in (self.rig_combo, self.subject, self.experimenter, self.mode, self.weight_prior, self.notes,
-                  *self.roi_combos.values()):
+                  *self.roi_combos.values(), *self.measurement_combos.values()):
             w.setEnabled(idle)
         self.pulse_width.setEnabled(idle and m.pulse_width != "none")
         self.trials.setEnabled(idle and m.accepts_trials)
@@ -287,6 +307,7 @@ class MainWindow(QMainWindow):
             laser_power_mw=(self.laser_power.value() or None) if m.opto else None,
             weight_prior_g=self.weight_prior.value() or None,
             roi_to_fiber={roi: (c.currentText() if c.currentText() != NO_FIBER else None) for roi, c in self.roi_combos.items()},
+            roi_measurement={roi: (m.currentText().strip() or None) for roi, m in self.measurement_combos.items()},
             notes=self.notes.toPlainText(),
         )
 

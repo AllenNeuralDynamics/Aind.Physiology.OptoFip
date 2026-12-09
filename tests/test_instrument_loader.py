@@ -10,7 +10,7 @@ def test_templates_match_config():
     for rig in cfg.rigs.values():
         t = load_latest_instrument(rig.instrument_pattern, cfg.base_dir)
         assert t.mouse_platform_name() == "mouse_tube_foraging"
-        assert t.missing_devices(rig.device_names(cfg.patch_cord)) == []
+        assert t.missing_devices(rig.device_names(cfg.patch_cords)) == []
 
 
 def test_newest_modification_date_wins(tmp_path):
@@ -42,3 +42,17 @@ def test_bonsai_config_check(tmp_path):
     conf = tmp_path / "Bonsai.config"
     conf.write_text("".join(f'<Package id="{m}" version="1.0.0" />' for m in missing))
     assert missing_bonsai_packages(cfg.bonsai.workflow, conf) == []
+
+
+def test_patch_cords_must_match_rois(tmp_path):
+    import pytest
+    import yaml
+
+    from aind_physiology_optofip.config import DEFAULT_CONFIG
+
+    raw = yaml.safe_load(DEFAULT_CONFIG.read_text(encoding="utf-8"))
+    raw["patch_cords"] = raw["patch_cords"][:3]
+    bad = tmp_path / "config.yaml"
+    bad.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    with pytest.raises(ValueError, match="one entry per ROI"):
+        load_config(bad)

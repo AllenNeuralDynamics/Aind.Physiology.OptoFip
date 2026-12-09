@@ -98,7 +98,8 @@ uv run optofip
 ```
 
 Select the rig (green/red), fill in subject, experimenter, mode, pulse width, trials,
-stim (pulse-train) duration, laser power, weight and the ROI-to-fiber map, then press **Start**.
+stim (pulse-train) duration, laser power, weight and, for each ROI, the mouse fiber and the
+measured signal, then press **Start**.
 The GUI sends `<mode><pulse width us>,<trials>,<duration s>` to the Teensy (FW >= 1.2.0);
 empty fields keep the sketch defaults. The GUI
 
@@ -109,6 +110,11 @@ empty fields keep the sketch defaults. The GUI
 **Stop** sends `s` to the Teensy (it stops between trials), then OSC `/stop` to Bonsai,
 which closes all files and exits. After the post-session weight is entered, the GUI writes
 `acquisition.json`.
+
+Fiber photometry metadata follows the AIND FIP convention: ROI *i* on the FIP camera is
+branch `Patch Cord i` of the bundle patch cord (instrument template), each connected patch cord
+gets a `PatchCordConfig` with channels `Fiber_i_Green|Red` and `Fiber_i_Isosbestic`, and
+`connections` record which mouse fiber each patch cord was plugged into.
 
 Session folder:
 

@@ -23,7 +23,10 @@ def _setup(tmp_path, firmware="1.2.0"):
     roi = tmp_path / "ROIs_G.csv"
     roi.write_text("0,10,10\n")
     rig = load_rig(cfg, "green")
-    rig.settings = rig.settings.model_copy(update={"teensy_port": teensy.url, "osc_port": osc, "roi_file": roi})
+    # tests never use real hardware: drop any teensy_usb_serial set in config.yaml
+    rig.settings = rig.settings.model_copy(
+        update={"teensy_port": teensy.url, "teensy_usb_serial": None, "osc_port": osc, "roi_file": roi}
+    )
     return cfg, rig, teensy
 
 
@@ -39,6 +42,7 @@ def _record(**kw):
         laser_power_mw=5.0,
         weight_prior_g=25.1,
         roi_to_fiber={"ROI0": "Fiber 2", "ROI1": "Fiber 0", "ROI2": None, "ROI3": None},
+        roi_measurement={"ROI0": "calcium", "ROI1": "dopamine"},
         notes="test session",
     )
     base.update(kw)
@@ -70,15 +74,31 @@ def test_full_session(tmp_path):
     assert acq.subject_details.mouse_platform_name == "mouse_tube_foraging"
     assert float(acq.subject_details.animal_weight_post) == 24.8
     stream = acq.data_streams[0]
-    assert {(c.source_port, c.target_device) for c in stream.connections} == {("ROI0", "Fiber 2"), ("ROI1", "Fiber 0")}
-    patch = [c for c in stream.configurations if type(c).__name__ == "PatchCordConfig"][0]
-    assert len(patch.channels) == 4
+    # AIND FIP layout: one PatchCordConfig per connected patch cord, channels Fiber_<roi>_<color>
+    assert {(c.source_device, c.target_device) for c in stream.connections} == {
+        ("Patch Cord 0", "Fiber 2"),
+        ("Patch Cord 1", "Fiber 0"),
+    }
+    patches = {c.device_name: c for c in stream.configurations if type(c).__name__ == "PatchCordConfig"}
+    assert list(patches) == ["Patch Cord 0", "Patch Cord 1"]
+    ch = {c.channel_name: c for c in patches["Patch Cord 0"].channels}
+    assert list(ch) == ["Fiber_0_Green", "Fiber_0_Isosbestic"]
+    assert ch["Fiber_0_Green"].intended_measurement == "calcium"
+    assert ch["Fiber_0_Isosbestic"].intended_measurement == "control"
+    assert ch["Fiber_0_Green"].emission_wavelength == 525  # green collection filter
+    assert ch["Fiber_0_Green"].light_sources[0].device_name == "470nm LED"
+    assert ch["Fiber_0_Isosbestic"].light_sources[0].device_name == "415nm LED"
+    assert [c.channel_name for c in patches["Patch Cord 1"].channels] == ["Fiber_1_Green", "Fiber_1_Isosbestic"]
+    assert patches["Patch Cord 1"].channels[0].intended_measurement == "dopamine"
+    assert "Patch Cord 0" in stream.active_devices and "Patch Cord 2" not in stream.active_devices
     epoch = acq.stimulus_epochs[0]
     assert epoch.code.version == "1.2.0"
     assert epoch.code.parameters.number_pulse_trains == [20]
     assert [float(d) for d in epoch.code.parameters.pulse_train_duration] == [2.0]
     assert float(epoch.code.parameters.pulse_train_interval) == 28.0
     assert float(epoch.configurations[0].power) == 5.0
+    assert "Patch Cord 1" in epoch.active_devices  # 638 nm laser fiber -> Patch Cord 1 (instrument)
+    assert "through Patch Cord 1 to Fiber 0" in epoch.notes
     assert "all good" in acq.notes
     assert "terminated" not in acq.notes  # fake Bonsai exited by itself after /stop
 

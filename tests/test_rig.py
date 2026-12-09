@@ -10,6 +10,8 @@ from aind_physiology_optofip.rig import RigError, load_rig
 def test_rig_switch_changes_camera_serial_and_port(tmp_path):
     cfg = load_config()
     green, red = load_rig(cfg, "green"), load_rig(cfg, "red")
+    for r in (green, red):  # no hardware in tests: use the COM numbers, not the USB serial lookup
+        r.settings = r.settings.model_copy(update={"teensy_usb_serial": None})
     assert green.fip_camera_serial == "23235878"  # Green CMOS in the green instrument.json
     assert red.fip_camera_serial == "23280531"  # Red CMOS in the red instrument.json
     assert green.teensy_port() != red.teensy_port()

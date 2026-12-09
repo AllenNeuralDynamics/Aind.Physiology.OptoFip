@@ -4,7 +4,7 @@
    "schema_version": "2.2.7",
    "location": "428",
    "instrument_id": "428_9_C_OptoGreen_20261205",
-   "modification_date": "2026-12-06",
+   "modification_date": "2026-12-09",
    "modalities": [
       {
          "name": "Fiber photometry",
@@ -75,8 +75,8 @@
          "object_type": "Connection",
          "source_device": "638nm Laser fiber",
          "source_port": null,
-         "target_device": "Bundle Branching Fiber-optic Patch Cord",
-         "target_port": "1",
+         "target_device": "Patch Cord 1",
+         "target_port": null,
          "send_and_receive": false
       }
    ],
@@ -225,7 +225,7 @@
       },
       {
          "object_type": "Fiber patch cord",
-         "name": "Bundle Branching Fiber-optic Patch Cord",
+         "name": "Patch Cord 0",
          "serial_number": null,
          "manufacturer": {
             "name": "Doric",
@@ -235,7 +235,58 @@
          },
          "model": "BBP(4)_200/220/900-0.37_Custom_FCM-4xMF1.25",
          "additional_settings": null,
-         "notes": null,
+         "notes": "Branch 0 of the Doric bundle-branching patch cord BBP(4); imaged as ROI 0 on the FIP camera",
+         "core_diameter": "200",
+         "numerical_aperture": "0.37",
+         "photobleaching_date": null
+      },
+      {
+         "object_type": "Fiber patch cord",
+         "name": "Patch Cord 1",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Doric",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "059n53q30"
+         },
+         "model": "BBP(4)_200/220/900-0.37_Custom_FCM-4xMF1.25",
+         "additional_settings": null,
+         "notes": "Branch 1 of the Doric bundle-branching patch cord BBP(4); imaged as ROI 1 on the FIP camera",
+         "core_diameter": "200",
+         "numerical_aperture": "0.37",
+         "photobleaching_date": null
+      },
+      {
+         "object_type": "Fiber patch cord",
+         "name": "Patch Cord 2",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Doric",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "059n53q30"
+         },
+         "model": "BBP(4)_200/220/900-0.37_Custom_FCM-4xMF1.25",
+         "additional_settings": null,
+         "notes": "Branch 2 of the Doric bundle-branching patch cord BBP(4); imaged as ROI 2 on the FIP camera",
+         "core_diameter": "200",
+         "numerical_aperture": "0.37",
+         "photobleaching_date": null
+      },
+      {
+         "object_type": "Fiber patch cord",
+         "name": "Patch Cord 3",
+         "serial_number": null,
+         "manufacturer": {
+            "name": "Doric",
+            "abbreviation": null,
+            "registry": "Research Organization Registry (ROR)",
+            "registry_identifier": "059n53q30"
+         },
+         "model": "BBP(4)_200/220/900-0.37_Custom_FCM-4xMF1.25",
+         "additional_settings": null,
+         "notes": "Branch 3 of the Doric bundle-branching patch cord BBP(4); imaged as ROI 3 on the FIP camera",
          "core_diameter": "200",
          "numerical_aperture": "0.37",
          "photobleaching_date": null
@@ -307,7 +358,7 @@
          },
          "model": "ACX-FCMM-AR50",
          "additional_settings": null,
-         "notes": "Multimode fiber from the 638nm laser head; output goes to fiber 1 (0-indexed) of the bundle patch cord",
+         "notes": "Multimode fiber from the 638nm laser head; output goes to Patch Cord 1 (branch 1 of the bundle patch cord)",
          "core_diameter": "50",
          "numerical_aperture": "0.22",
          "photobleaching_date": null

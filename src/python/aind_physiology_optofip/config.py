@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Literal, Optional
 
 import yaml
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class BonsaiSettings(BaseModel):
@@ -112,6 +112,9 @@ class RigSettings(BaseModel):
     teensy_usb_serial: Optional[str] = None  # if set, find the COM port by the Teensy's USB serial number
     teensy_baud: int = 115200
     detector: str
+    signal_color: str = "Green"  # channel names Fiber_<i>_<signal_color> / Fiber_<i>_Isosbestic
+    collection_filter: Optional[str] = None  # instrument filter whose center wavelength = emission wavelength
+    default_measurement: Optional[str] = None  # pre-selected intended measurement of the signal channel
     roi_file: Path  # per-rig ROI CSV (the two cameras see the fibers at different positions)
     signal_led: str
     iso_led: str
@@ -119,7 +122,7 @@ class RigSettings(BaseModel):
     opto_laser_fiber: str
     laser_power_measured_at: str
 
-    def device_names(self, patch_cord: str) -> list[str]:
+    def device_names(self, patch_cords: list[str]) -> list[str]:
         """Devices this rig's acquisition refers to; all must exist in instrument.json."""
         return [
             self.detector,
@@ -127,7 +130,7 @@ class RigSettings(BaseModel):
             self.iso_led,
             self.opto_laser,
             self.opto_laser_fiber,
-            patch_cord,
+            *patch_cords,
             "Teensy",
         ]
 
@@ -138,14 +141,24 @@ class AppConfig(BaseModel):
     bonsai: BonsaiSettings
     teensy: TeensySettings
     rigs: dict[str, RigSettings]
-    patch_cord: str
+    patch_cords: list[str]  # patch_cords[i] is imaged as rois[i] (AIND FIP: "Patch Cord i")
     rois: list[str]
     implant_fibers: list[str]
+    measurements: list[str] = []  # choices for a ROI's intended measurement (the GUI also accepts free text)
     modes: list[ModeSettings] = Field(min_length=1)
     experimenters: list[str] = []
     acquisition_type: str
     weight_unit: str = "gram"
     base_dir: Path = Path(".")  # set by load_config
+
+    @model_validator(mode="after")
+    def _one_patch_cord_per_roi(self):
+        if len(self.patch_cords) != len(self.rois):
+            raise ValueError(f"patch_cords ({len(self.patch_cords)}) must have one entry per ROI ({len(self.rois)})")
+        return self
+
+    def patch_cord_for(self, roi: str) -> str:
+        return self.patch_cords[self.rois.index(roi)]
 
     @field_validator("rigs")
     @classmethod

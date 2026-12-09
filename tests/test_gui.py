@@ -65,6 +65,8 @@ def test_gui_session(app, tmp_path, monkeypatch):
     w.weight_prior.setValue(25.1)
     w.roi_combos["ROI0"].setCurrentText("Fiber 2")
     w.roi_combos["ROI1"].setCurrentText("Fiber 0")
+    assert w.measurement_combos["ROI0"].currentText() == "calcium"  # green rig default
+    w.measurement_combos["ROI1"].setCurrentText("dopamine")
     w.notes.setPlainText("gui test")
 
     w.start_btn.click()
@@ -82,5 +84,6 @@ def test_gui_session(app, tmp_path, monkeypatch):
     assert msgs and msgs[-1][0] == "info", msgs
     acq = (w.runner.session_dir / "acquisition.json").read_text()
     assert '"animal_weight_post": "24.8"' in acq and "post note" in acq
+    assert '"Fiber_1_Green"' in acq and '"dopamine"' in acq
     assert w.subject.isEnabled() and w.trials.value() == 20  # trial number kept for the next session
     w.close()

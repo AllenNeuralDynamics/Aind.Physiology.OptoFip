@@ -35,6 +35,9 @@ rigs:
     teensy_usb_serial: "13414970"                         # optional, more robust than the COM number (see optofip-check)
     teensy_baud: 9600   # USB serial; the value is ignored by the Teensy
     detector: Green CMOS
+    signal_color: Green                                # -> Fiber_<i>_Green
+    collection_filter: Collection filter               # emission wavelength from its center wavelength
+    default_measurement: calcium
     roi_file: C:/Users/svc_aind_behavior/Documents/FIPSettings/ROIs_G.csv
     signal_led: 470nm LED
     iso_led: 415nm LED
@@ -48,6 +51,9 @@ rigs:
     teensy_usb_serial: "12364150"
     teensy_baud: 9600   # USB serial; the value is ignored by the Teensy
     detector: Red CMOS
+    signal_color: Red                                  # -> Fiber_<i>_Red
+    collection_filter: Collection filter
+    default_measurement:
     roi_file: C:/Users/svc_aind_behavior/Documents/FIPSettings/ROIs_R.csv   # TODO: confirm file name
     signal_led: 565nm LED
     iso_led: 415nm LED
@@ -55,9 +61,16 @@ rigs:
     opto_laser_fiber: 473nm Laser fiber
     laser_power_measured_at: patch cord end            # TODO: confirm
 
-patch_cord: Bundle Branching Fiber-optic Patch Cord
+# ROI i on the FIP camera = branch "Patch Cord i" of the bundle (instrument.json).
+# acquisition.json: one PatchCordConfig per connected patch cord with channels
+# Fiber_<i>_<signal_color> and Fiber_<i>_Isosbestic (AIND FIP convention); the mouse fiber
+# each one is plugged into goes to data_streams[].connections.
 rois: [ROI0, ROI1, ROI2, ROI3]
+patch_cords: [Patch Cord 0, Patch Cord 1, Patch Cord 2, Patch Cord 3]
 implant_fibers: [Fiber 0, Fiber 1, Fiber 2, Fiber 3]
+# Intended measurement of the signal channel, chosen per ROI in the GUI (free text is accepted too).
+# The isosbestic channel is always recorded as "control".
+measurements: [calcium, dopamine, norepinephrine, serotonin, acetylcholine, GABA, glutamate]
 
 # GUI mode dropdown, taken from src/teensy/Serial_Lchika_Teensy_FIP_Opto_1cam_5.ino
 # Sent to the Teensy as "<command>", "<command><pw>", "<command><pw>,<trials>" or "<command><pw>,<trials>,<seconds>".

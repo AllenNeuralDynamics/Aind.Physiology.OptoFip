@@ -66,7 +66,7 @@ def load_rig(cfg: AppConfig, name: str) -> ActiveRig:
         raise RigError(f"Unknown rig '{name}'; config.yaml has {list(cfg.rigs)}")
     settings = cfg.rigs[name]
     instrument = load_latest_instrument(settings.instrument_pattern, cfg.base_dir)
-    missing = instrument.missing_devices(settings.device_names(cfg.patch_cord))
+    missing = instrument.missing_devices(settings.device_names(cfg.patch_cords))
     if missing:
         raise RigError(f"{instrument.path.name} has no device named {missing} (rig '{name}')")
     instrument.mouse_platform_name()  # raises if the platform is missing
