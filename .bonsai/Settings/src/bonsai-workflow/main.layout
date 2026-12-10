@@ -15,17 +15,158 @@
       <ObjectTextVisualizer />
     </VisualizerSettings>
     <NestedLayout>
-      <WindowSettings Index="172">
+      <WindowSettings Index="146">
         <Location>
-          <X>20</X>
-          <Y>20</Y>
+          <X>89</X>
+          <Y>103</Y>
         </Location>
         <Size>
-          <Width>1600</Width>
-          <Height>960</Height>
+          <Width>1276</Width>
+          <Height>902</Height>
         </Size>
-        <WindowState>Maximized</WindowState>
         <VisualizerTypeName>Bonsai.Gui.TableLayoutPanelVisualizer</VisualizerTypeName>
+        <VisualizerSettings>
+          <TableLayoutPanelVisualizer>
+            <MashupSettings>
+              <Source>128</Source>
+              <VisualizerTypeName>Bonsai.Gui.TableLayoutPanelVisualizer</VisualizerTypeName>
+              <VisualizerSettings>
+                <TableLayoutPanelVisualizer>
+                  <MashupSettings>
+                    <Source>115</Source>
+                    <VisualizerTypeName>Bonsai.Vision.Design.IplImageVisualizer</VisualizerTypeName>
+                    <VisualizerSettings>
+                      <IplImageVisualizer />
+                    </VisualizerSettings>
+                  </MashupSettings>
+                  <MashupSettings>
+                    <Source>118</Source>
+                    <VisualizerTypeName>Bonsai.Vision.Design.IplImageVisualizer</VisualizerTypeName>
+                    <VisualizerSettings>
+                      <IplImageVisualizer />
+                    </VisualizerSettings>
+                  </MashupSettings>
+                  <MashupSettings>
+                    <Source>126</Source>
+                    <VisualizerTypeName>Bonsai.Gui.ZedGraph.RollingGraphVisualizer</VisualizerTypeName>
+                    <VisualizerSettings>
+                      <RollingGraphVisualizer>
+                        <Capacity>500</Capacity>
+                        <Min>-0.1</Min>
+                        <Max>1.1</Max>
+                        <AutoScale>false</AutoScale>
+                      </RollingGraphVisualizer>
+                    </VisualizerSettings>
+                  </MashupSettings>
+                </TableLayoutPanelVisualizer>
+              </VisualizerSettings>
+            </MashupSettings>
+            <MashupSettings>
+              <Source>133</Source>
+              <VisualizerTypeName>Bonsai.Gui.TableLayoutPanelVisualizer</VisualizerTypeName>
+              <VisualizerSettings>
+                <TableLayoutPanelVisualizer>
+                  <MashupSettings>
+                    <Source>12</Source>
+                    <VisualizerTypeName>Bonsai.Vision.Design.RegionActivityCollectionVisualizer</VisualizerTypeName>
+                    <VisualizerSettings>
+                      <RegionActivityCollectionVisualizer />
+                    </VisualizerSettings>
+                  </MashupSettings>
+                  <MashupSettings>
+                    <Source>46</Source>
+                    <VisualizerTypeName>Bonsai.Vision.Design.RegionActivityCollectionVisualizer</VisualizerTypeName>
+                    <VisualizerSettings>
+                      <RegionActivityCollectionVisualizer />
+                    </VisualizerSettings>
+                  </MashupSettings>
+                  <MashupSettings>
+                    <Source>80</Source>
+                    <VisualizerTypeName>Bonsai.Vision.Design.RegionActivityCollectionVisualizer</VisualizerTypeName>
+                    <VisualizerSettings>
+                      <RegionActivityCollectionVisualizer />
+                    </VisualizerSettings>
+                  </MashupSettings>
+                </TableLayoutPanelVisualizer>
+              </VisualizerSettings>
+            </MashupSettings>
+            <MashupSettings>
+              <Source>144</Source>
+              <VisualizerTypeName>Bonsai.Gui.TableLayoutPanelVisualizer</VisualizerTypeName>
+              <VisualizerSettings>
+                <TableLayoutPanelVisualizer>
+                  <MashupSettings>
+                    <Source>136</Source>
+                    <VisualizerTypeName>Bonsai.Gui.ZedGraph.RollingGraphVisualizer</VisualizerTypeName>
+                    <VisualizerSettings>
+                      <RollingGraphVisualizer>
+                        <Capacity>600</Capacity>
+                        <Min>0</Min>
+                        <Max>1.1</Max>
+                        <AutoScale>true</AutoScale>
+                      </RollingGraphVisualizer>
+                    </VisualizerSettings>
+                  </MashupSettings>
+                  <MashupSettings>
+                    <Source>138</Source>
+                    <VisualizerTypeName>Bonsai.Gui.ZedGraph.RollingGraphVisualizer</VisualizerTypeName>
+                    <VisualizerSettings>
+                      <RollingGraphVisualizer>
+                        <Capacity>600</Capacity>
+                        <Min>0</Min>
+                        <Max>1.1</Max>
+                        <AutoScale>true</AutoScale>
+                      </RollingGraphVisualizer>
+                    </VisualizerSettings>
+                  </MashupSettings>
+                  <MashupSettings>
+                    <Source>140</Source>
+                    <VisualizerTypeName>Bonsai.Gui.ZedGraph.RollingGraphVisualizer</VisualizerTypeName>
+                    <VisualizerSettings>
+                      <RollingGraphVisualizer>
+                        <Capacity>600</Capacity>
+                        <Min>0</Min>
+                        <Max>1.1</Max>
+                        <AutoScale>true</AutoScale>
+                      </RollingGraphVisualizer>
+                    </VisualizerSettings>
+                  </MashupSettings>
+                  <MashupSettings>
+                    <Source>142</Source>
+                    <VisualizerTypeName>Bonsai.Gui.ZedGraph.RollingGraphVisualizer</VisualizerTypeName>
+                    <VisualizerSettings>
+                      <RollingGraphVisualizer>
+                        <Capacity>600</Capacity>
+                        <Min>0</Min>
+                        <Max>1.1</Max>
+                        <AutoScale>true</AutoScale>
+                      </RollingGraphVisualizer>
+                    </VisualizerSettings>
+                  </MashupSettings>
+                </TableLayoutPanelVisualizer>
+              </VisualizerSettings>
+            </MashupSettings>
+          </TableLayoutPanelVisualizer>
+        </VisualizerSettings>
+      </WindowSettings>
+    </NestedLayout>
+  </WindowSettings>
+  <WindowSettings Index="27">
+    <NestedLayout>
+      <WindowSettings Index="1">
+        <Visible>false</Visible>
+        <Location>
+          <X>52</X>
+          <Y>52</Y>
+        </Location>
+        <Size>
+          <Width>336</Width>
+          <Height>65</Height>
+        </Size>
+        <VisualizerTypeName>Bonsai.Design.ObjectTextVisualizer</VisualizerTypeName>
+        <VisualizerSettings>
+          <ObjectTextVisualizer />
+        </VisualizerSettings>
       </WindowSettings>
     </NestedLayout>
   </WindowSettings>
