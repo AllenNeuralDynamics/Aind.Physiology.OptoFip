@@ -117,13 +117,12 @@ The session also stops by itself: when a finite stimulation mode finishes, the T
 epoch in `acquisition.json` ends at `Protocol completed`; the data streams end at the stop.
 Mode `c` (continuous) never completes and still needs **Stop**.
 
-While Bonsai runs, the **OptoFip Dashboard** window (Bonsai.Gui) shows a 3 x 3 grid:
+While Bonsai runs, the **OptoFip Dashboard** window (Bonsai.Gui) shows three rows:
 
-| | | |
-|---|---|---|
-| side camera | bottom camera | lick (0/1, last 10 s) |
-| FIP Green image + ROIs | FIP Iso image + ROIs | FIP Stim image + ROIs |
-| Green ROI0-3 traces | Iso ROI0-3 traces | Stim ROI0-3 traces (last ~30 s) |
+1. side camera | bottom camera (both shown at 60 Hz, every 2nd frame; recording stays 120 Hz) | lick (0/1, last 10 s)
+2. FIP Green | Iso | Stim camera image with the ROIs
+3. ROI0 | ROI1 | ROI2 | ROI3 traces (`Activity.Val0`, last ~30 s), one curve per stream:
+   Green (green), Iso (purple), Stim (red)
 
 Its window position is stored in `.bonsai/Settings/src/bonsai-workflow/main.layout`.
 
