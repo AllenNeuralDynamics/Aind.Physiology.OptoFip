@@ -1,0 +1,156 @@
+# OptoFip acquisition GUI settings. Edit this file, not the code.
+# Relative paths are resolved against the repository root (this file's folder).
+
+data_root: C:/data                      # TODO: session folders are created here
+timezone: America/Los_Angeles
+
+bonsai:
+  executable: .bonsai/Bonsai.exe        # created by deploy.cmd
+  workflow: src/bonsai-workflow/main.bonsai
+  root_path_property: RootPath          # the GUI passes -p:RootPath=<session folder>
+  camera_serial_property: FipCameraSerial  # -p:FipCameraSerial=<serial_number of the rig's detector in instrument.json>
+  roi_file_property: RoiFile            # -p:RoiFile=<rig's roi_file>; Bonsai reads it at start and saves edits back
+  start_wait_s: 5.0       # wait after launching Bonsai before sending the Teensy command
+  stop_wait_s: 20.0       # after OSC /stop the workflow closes its files and exits; terminate only after this
+  # The workflow listens for /stop on UDP 2323 (CreateUdpClient "OptoFipControl"); keep osc_port at 2323.
+
+teensy:
+  stop_command: "s"
+  stop_ack: Experiment Manually Stopped     # printed by the sketch once it has stopped
+  stop_timeout_s: 200     # "s" is only read between trial loops ("n": up to 5 x 30 s)
+  line_ending: ""         # the sketch reads one char + Serial.parseInt(); no newline needed
+  firmware_version: "1.3.0"   # FW_VERSION in the sketch; the GUI refuses to start on a mismatch
+  block_end_key: del4     # last line of the parameter dump
+  complete_text: Protocol completed   # printed by the sketch when a finite mode ends on its own
+  auto_stop_delay_s: 30   # then stop Teensy + Bonsai (FIP and behavior video) this many s later; null = off
+  code_url: https://github.com/AllenNeuralDynamics/Aind.Physiology.OptoFip
+  code_name: src/teensy/Serial_Lchika_Teensy_FIP_Opto_1cam_5
+  code_version: reported   # filled from the firmware_version line the Teensy prints
+
+# Only one rig runs at a time (cameras and computer are shared).
+# The newest template matching instrument_pattern (by modification_date) is used.
+rigs:
+  green:
+    instrument_pattern: templates/*OptoGreen*_instrument.json
+    osc_port: 2323
+    teensy_port: COM3                                  # TODO: green Teensy
+    teensy_usb_serial: "13414970"                         # optional, more robust than the COM number (see optofip-check)
+    teensy_baud: 9600   # USB serial; the value is ignored by the Teensy
+    detector: Green CMOS
+    signal_color: Green                                # -> Fiber_<i>_Green
+    collection_filter: Collection filter               # emission wavelength from its center wavelength
+    default_measurement: calcium
+    roi_file: C:/Users/svc_aind_behavior/Documents/FIPSettings/ROIs_G.csv
+    signal_led: 470nm LED
+    iso_led: 415nm LED
+    opto_laser: 638nm Laser
+    opto_laser_fiber: 638nm Laser fiber
+    laser_power_measured_at: patch cord end            # TODO: confirm
+  red:
+    instrument_pattern: templates/*OptoRed*_instrument.json
+    osc_port: 2323
+    teensy_port: COM5                                  # TODO: red Teensy
+    teensy_usb_serial: "12364150"
+    teensy_baud: 9600   # USB serial; the value is ignored by the Teensy
+    detector: Red CMOS
+    signal_color: Red                                  # -> Fiber_<i>_Red
+    collection_filter: Collection filter
+    default_measurement:
+    roi_file: C:/Users/svc_aind_behavior/Documents/FIPSettings/ROIs_R.csv   # TODO: confirm file name
+    signal_led: 565nm LED
+    iso_led: 415nm LED
+    opto_laser: 473nm Laser
+    opto_laser_fiber: 473nm Laser fiber
+    laser_power_measured_at: patch cord end            # TODO: confirm
+
+# ROI i on the FIP camera = branch "Patch Cord i" of the bundle (instrument.json).
+# acquisition.json: one PatchCordConfig per connected patch cord with channels
+# Fiber_<i>_<signal_color> and Fiber_<i>_Isosbestic (AIND FIP convention); the mouse fiber
+# each one is plugged into goes to data_streams[].connections.
+rois: [ROI0, ROI1, ROI2, ROI3]
+patch_cords: [Patch Cord 0, Patch Cord 1, Patch Cord 2, Patch Cord 3]
+implant_fibers: [Fiber 0, Fiber 1, Fiber 2, Fiber 3]
+# Intended measurement of the signal channel, chosen per ROI in the GUI (free text is accepted too).
+# The isosbestic channel is always recorded as "control".
+measurements: [calcium, dopamine, norepinephrine, serotonin, acetylcholine, GABA, glutamate]
+
+# GUI mode dropdown, taken from src/teensy/Serial_Lchika_Teensy_FIP_Opto_1cam_5.ino
+# Sent to the Teensy as "<command>", "<command><pw>", "<command><pw>,<trials>" or "<command><pw>,<trials>,<seconds>".
+#   trials: shows the trial number (OptoTrialN) input; default = opto. default_trials: sketch default.
+#   stim duration (OptoDuration, s): shown for opto modes except the duration sweeps "u"/"w";
+#     min_duration_s gives at least one pulse at the mode's lowest frequency, max 29 s (< TrialLength 30 s).
+#   Full command: "<command><pw>,<trials>,<seconds>" (FW >= 1.2.0), 0 = sketch default.
+#   pulse_width: none | optional   (optional -> number input in the GUI; empty = sketch default)
+#   max/min_pulse_width_us: limits that keep the sketch's delayMicroseconds() arguments >= 0
+#     (del1 - PulseW + del3 >= 0, del1 - 2*PulseW >= 0 for 40 Hz, PulseW - del3 >= 0 in "n")
+#   pulse_frequency_hz: for modes whose parameter dump does not include pulse_frequency
+#   trains_rule: how number_pulse_trains maps onto the conditions of the mode
+#     as_reported     single condition
+#     each_condition  every trial loop runs every condition ("n": 1/5/10/20/40 Hz per loop)
+#     cycle           trial k runs condition k % n_conditions ("u", "w")
+# Not offered: t (no camera trigger), d (fiber bleaching), f (legacy continuous mode).
+modes:
+  - name: "c: Continuous photometry, no stim"
+    command: "c"
+    opto: false
+  - name: "o: OptoStim 10 Hz"
+    command: "o"
+    pulse_width: optional
+    max_pulse_width_us: 15150
+    min_duration_s: 0.1
+  - name: "p: OptoStim 20 Hz"
+    command: "p"
+    pulse_width: optional
+    max_pulse_width_us: 15150
+  - name: "q: OptoStim 5 Hz"
+    command: "q"
+    pulse_width: optional
+    max_pulse_width_us: 15150
+    min_duration_s: 0.2
+  - name: "r: OptoStim 1 Hz"
+    command: "r"
+    pulse_width: optional
+    max_pulse_width_us: 15150
+    pulse_frequency_hz: 1.0
+    min_duration_s: 1.0
+  - name: "v: OptoStim 40 Hz, uneven ISI 13/32 ms"
+    command: "v"
+    pulse_width: optional
+    max_pulse_width_us: 7575
+    pulse_frequency_hz: 40.0
+    min_duration_s: 0.05
+  - name: "m: OptoStim 20 Hz, 5 amplitudes"
+    command: "m"
+    pulse_width: optional
+    max_pulse_width_us: 15150
+    pulse_frequency_hz: 20.0
+    default_trials: 25
+    extra_parameters:
+      optostim_amplitudes_dac: [500, 1000, 2000, 3000, 4095]   # cycled per trial (trial % 5)
+  - name: "n: Frequency sweep 1/5/10/20/40 Hz"   # trials = loops; each loop runs all 5 frequencies
+    command: "n"
+    pulse_width: optional
+    min_pulse_width_us: 300
+    max_pulse_width_us: 7575
+    trains_rule: each_condition
+    min_duration_s: 1.0     # the 1 Hz block needs >= 1 s
+  - name: "u: Train duration sweep, 20 Hz"
+    command: "u"
+    pulse_width: optional
+    max_pulse_width_us: 15150
+    trains_rule: cycle
+  - name: "w: Train duration sweep, 40 Hz, 1 ms fixed"
+    command: "w"
+    trains_rule: cycle
+  - name: "z: Sensitivity calibration"
+    command: "z"
+    opto: false
+
+experimenters:
+  - bryanm
+  - nuribe
+  - kenta.hagihara
+  - ghost in the shell
+
+acquisition_type: FIP_optostim
+weight_unit: gram
