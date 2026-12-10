@@ -19,8 +19,10 @@ teensy:
   stop_ack: Experiment Manually Stopped     # printed by the sketch once it has stopped
   stop_timeout_s: 200     # "s" is only read between trial loops ("n": up to 5 x 30 s)
   line_ending: ""         # the sketch reads one char + Serial.parseInt(); no newline needed
-  firmware_version: "1.2.0"   # FW_VERSION in the sketch; the GUI refuses to start on a mismatch
+  firmware_version: "1.3.0"   # FW_VERSION in the sketch; the GUI refuses to start on a mismatch
   block_end_key: del4     # last line of the parameter dump
+  complete_text: Protocol completed   # printed by the sketch when a finite mode ends on its own
+  auto_stop_delay_s: 30   # then stop Teensy + Bonsai (FIP and behavior video) this many s later; null = off
   code_url: https://github.com/AllenNeuralDynamics/Aind.Physiology.OptoFip
   code_name: src/teensy/Serial_Lchika_Teensy_FIP_Opto_1cam_5
   code_version: reported   # filled from the firmware_version line the Teensy prints

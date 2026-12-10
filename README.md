@@ -100,7 +100,7 @@ uv run optofip
 Select the rig (green/red), fill in subject, experimenter, mode, pulse width, trials,
 stim (pulse-train) duration, laser power, weight and, for each ROI, the mouse fiber and the
 measured signal, then press **Start**.
-The GUI sends `<mode><pulse width us>,<trials>,<duration s>` to the Teensy (FW >= 1.2.0);
+The GUI sends `<mode><pulse width us>,<trials>,<duration s>` to the Teensy (FW >= 1.3.0);
 empty fields keep the sketch defaults. The GUI
 
 1. creates `<data_root>/<subject_id>_<YYYY-MM-DD_hh-mm-ss>/` (AIND v2 asset name),
@@ -110,6 +110,22 @@ empty fields keep the sketch defaults. The GUI
 **Stop** sends `s` to the Teensy (it stops between trials), then OSC `/stop` to Bonsai,
 which closes all files and exits. After the post-session weight is entered, the GUI writes
 `acquisition.json`.
+
+The session also stops by itself: when a finite stimulation mode finishes, the Teensy prints
+`Protocol completed` and the GUI runs the same stop sequence `auto_stop_delay_s` (30 s,
+`config.yaml`) later, so photometry and behavior video end without pressing Stop. The stimulus
+epoch in `acquisition.json` ends at `Protocol completed`; the data streams end at the stop.
+Mode `c` (continuous) never completes and still needs **Stop**.
+
+While Bonsai runs, the **OptoFip Dashboard** window (Bonsai.Gui) shows a 3 x 3 grid:
+
+| | | |
+|---|---|---|
+| side camera | bottom camera | lick (0/1, last 10 s) |
+| FIP Green image + ROIs | FIP Iso image + ROIs | FIP Stim image + ROIs |
+| Green ROI0-3 traces | Iso ROI0-3 traces | Stim ROI0-3 traces (last ~30 s) |
+
+Its window position is stored in `.bonsai/Settings/src/bonsai-workflow/main.layout`.
 
 Fiber photometry metadata follows the AIND FIP convention: ROI *i* on the FIP camera is
 branch `Patch Cord i` of the bundle patch cord (instrument template), each connected patch cord
@@ -142,7 +158,8 @@ Send OSC `/stop` (int) to UDP port 2323 to stop it cleanly.
 
 `.bonsai/Bonsai.config` pins Bonsai and its standard packages to the latest stable releases
 (December 2026): Bonsai 2.9.3 suite, Bonsai.Osc 2.9.3, Bonsai.Scripting.Expressions 2.10.0
-and Bonsai.FFmpeg 0.2.0.
+Bonsai.FFmpeg 0.2.0, and Bonsai.Gui / Bonsai.Gui.ZedGraph 0.2.0 for the dashboard
+(the visualizer panel in Bonsai.Design.Visualizers is obsolete).
 
 Bonsai.Spinnaker stays at **0.7.1**, the release for Spinnaker SDK 1.29.0.5 used on the rigs
 (0.8 and later require SDK 4.x).

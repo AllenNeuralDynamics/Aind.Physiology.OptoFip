@@ -11,6 +11,9 @@ Start
   5. launch Bonsai with RootPath / FipCameraSerial / RoiFile
   6. wait start_wait_s, then send the mode command and read the parameter dump
   7. refuse to run if the firmware version differs from config.yaml
+Auto stop (FW >= 1.3.0)
+  when the Teensy prints "Protocol completed", auto_stop_at is set to now + auto_stop_delay_s;
+  the GUI calls stop("protocol_complete") once it is due, so behavior video and FIP end too
 Stop
   1. send "s" and wait for "Experiment Manually Stopped" (the sketch only reads it between trials)
   2. close the Teensy, stop Bonsai (OSC /stop, then terminate)
@@ -72,6 +75,7 @@ class SessionRunner:
         self.bonsai: Optional[BonsaiController] = None
         self.session_dir: Optional[Path] = None
         self.expected_end: Optional[datetime] = None
+        self.auto_stop_at: Optional[datetime] = None
         self._lock = threading.Lock()
 
     # ------------------------------------------------------------------ helpers
@@ -90,6 +94,32 @@ class SessionRunner:
             (self.session_dir / "session_info.json").write_text(
                 json.dumps(info, indent=2, default=str), encoding="utf-8"
             )
+
+    def _on_teensy_line(self, direction: str, text: str) -> None:
+        t = self.cfg.teensy
+        if (
+            direction == "rx"
+            and t.complete_text
+            and t.complete_text in text
+            and self.record is not None
+            and self.record.protocol_completed is None
+        ):
+            now = self._now()
+            self.record.protocol_completed = now
+            if t.auto_stop_delay_s is not None and t.auto_stop_delay_s >= 0:
+                self.auto_stop_at = datetime.fromtimestamp(now.timestamp() + t.auto_stop_delay_s, now.tzinfo)
+                self._status(f"Protocol completed. Stopping everything in {t.auto_stop_delay_s:g} s")
+            else:
+                self._status("Protocol completed. Press Stop to end the session")
+        self.on_teensy_line(direction, text)
+
+    @property
+    def auto_stop_due(self) -> bool:
+        return (
+            self.state == State.RUNNING
+            and self.auto_stop_at is not None
+            and self._now() >= self.auto_stop_at
+        )
 
     @property
     def bonsai_alive(self) -> bool:
@@ -140,7 +170,7 @@ class SessionRunner:
                 timezone=self.cfg.timezone,
                 line_ending=t.line_ending,
                 block_end_key=t.block_end_key,
-                on_line=self.on_teensy_line,
+                on_line=self._on_teensy_line,
             )
             self.teensy.open()
 
@@ -192,7 +222,9 @@ class SessionRunner:
         rec = self.record
         rec.stopped_by = stopped_by
         t = self.cfg.teensy
-        self._status("Waiting for the Teensy to finish the current trial…")
+        self._status(
+            "Stopping the Teensy…" if rec.protocol_completed else "Waiting for the Teensy to finish the current trial…"
+        )
         acked = self.teensy.send_and_wait_for(t.stop_command, t.stop_ack, timeout=t.stop_timeout_s)
         if not acked:
             rec.warnings.append(f"Teensy did not confirm the stop within {t.stop_timeout_s} s")

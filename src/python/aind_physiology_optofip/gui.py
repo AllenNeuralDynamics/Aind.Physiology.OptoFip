@@ -346,10 +346,15 @@ class MainWindow(QMainWindow):
             return
         if QMessageBox.question(self, "Stop", "Stop the session?") != QMessageBox.Yes:
             return
+        self._begin_stop("user")
+
+    def _begin_stop(self, stopped_by: str) -> None:
+        if self._busy or not self.runner or self.runner.state != State.RUNNING:
+            return
 
         def work():
             try:
-                self.runner.stop("user")
+                self.runner.stop(stopped_by)
                 self.bridge.stop_done.emit(True, "")
             except Exception as e:
                 self.bridge.stop_done.emit(False, str(e))
@@ -388,11 +393,17 @@ class MainWindow(QMainWindow):
         now = datetime.now(start.tzinfo)
         el = int((now - start).total_seconds())
         txt = f"Elapsed  {el // 3600:d}:{el % 3600 // 60:02d}:{el % 60:02d}"
-        if r.expected_end:
+        if r.auto_stop_at:
+            rem = max(0, int((r.auto_stop_at - now).total_seconds()))
+            txt += f"\nProtocol completed — stopping everything in {rem} s"
+        elif r.expected_end:
             rem = int((r.expected_end - now).total_seconds())
             end = r.expected_end.strftime("%H:%M:%S")
             txt += f"\nExpected end {end}" + (f"  (in {rem // 60} min {rem % 60:02d} s)" if rem > 0 else "  (protocol should be done — press Stop)")
         self.clock.setText(txt)
+        if r.auto_stop_due and not self._busy:
+            self._begin_stop("protocol_complete")
+            return
         if r.state == State.RUNNING and not r.bonsai_alive and not self._bonsai_warned:
             self._bonsai_warned = True
             r.record.warnings.append("Bonsai exited during the session")

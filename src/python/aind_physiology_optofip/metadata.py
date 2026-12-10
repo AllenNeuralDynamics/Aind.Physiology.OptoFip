@@ -61,7 +61,8 @@ class SessionRecord:
     session_start: Optional[datetime] = None  # folder created / Bonsai launched
     stim_start: Optional[datetime] = None  # Teensy mode command sent
     session_end: Optional[datetime] = None
-    stopped_by: str = ""  # "user", "teensy", "error"
+    protocol_completed: Optional[datetime] = None  # Teensy reported the end of the protocol
+    stopped_by: str = ""  # "user", "protocol_complete", "error"
     firmware_version: Optional[str] = None
     teensy_params: dict[str, Any] = field(default_factory=dict)
     teensy_received: Optional[str] = None
@@ -214,7 +215,7 @@ def _stimulus_epoch(cfg: AppConfig, rig: ActiveRig, mode: ModeSettings, rec: Ses
         notes += f"; laser delivered through {cord}" + (f" to {target}" if target else " (no mouse fiber connected)")
     return StimulusEpoch(
         stimulus_start_time=rec.stim_start or rec.session_start,
-        stimulus_end_time=rec.session_end,
+        stimulus_end_time=rec.protocol_completed or rec.session_end,
         stimulus_name=mode.name,
         stimulus_modalities=[StimulusModality.OPTOGENETICS],
         active_devices=[s.opto_laser, s.opto_laser_fiber, *([cord] if cord else []), "Teensy"],

@@ -29,9 +29,10 @@ del4: 50\r
 
 
 class FakeTeensy:
-    def __init__(self, firmware="1.2.0", stop_delay=0.3):
+    def __init__(self, firmware="1.3.0", stop_delay=0.3, complete_after=None):
         self.firmware = firmware
         self.stop_delay = stop_delay
+        self.complete_after = complete_after  # seconds after a mode command to print "Protocol completed"
         self.received = []
         self.srv = socket.socket()
         self.srv.bind(("127.0.0.1", 0))
@@ -80,6 +81,10 @@ class FakeTeensy:
                     interval=30 - duration,
                 ).encode()
             )
+            if self.complete_after is not None:
+                threading.Timer(
+                    self.complete_after, lambda: conn.sendall(b"\r\nProtocol completed\r\n")
+                ).start()
 
 
 FAKE_BONSAI = """#!{python}

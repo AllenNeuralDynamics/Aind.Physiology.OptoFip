@@ -87,3 +87,37 @@ def test_gui_session(app, tmp_path, monkeypatch):
     assert '"Fiber_1_Green"' in acq and '"dopamine"' in acq
     assert w.subject.isEnabled() and w.trials.value() == 20  # trial number kept for the next session
     w.close()
+
+
+def test_gui_auto_stop(app, tmp_path, monkeypatch):
+    """No Stop click: "Protocol completed" from the Teensy ends the whole session."""
+    QSettings.setDefaultFormat(QSettings.IniFormat)
+    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path / "qsettings"))
+    cfg, rig, teensy = _setup(tmp_path, complete_after=0.5)
+    cfg.teensy.auto_stop_delay_s = 1.0
+    monkeypatch.setattr(gui, "load_rig", lambda c, name: rig)
+    msgs, questions = [], []
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: questions.append(a[2]) or QMessageBox.Yes)
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: msgs.append(("info", a[2])))
+    monkeypatch.setattr(QMessageBox, "critical", lambda *a, **k: msgs.append(("critical", a[2])))
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: msgs.append(("warning", a[2])))
+    monkeypatch.setattr(QInputDialog, "getDouble", lambda *a, **k: (24.8, True))
+    monkeypatch.setattr(QInputDialog, "getMultiLineText", lambda *a, **k: ("", True))
+
+    w = gui.MainWindow(cfg)
+    w.show()
+    w.mode.setCurrentText("p: OptoStim 20 Hz")
+    w.subject.setText("123456")
+    w.experimenter.setCurrentText("Kenta Hagihara")
+    w.laser_power.setValue(5.0)
+    w.weight_prior.setValue(25.1)
+    w.roi_combos["ROI0"].setCurrentText("Fiber 2")
+    w.start_btn.click()
+    _wait(app, lambda: w.runner and w.runner.state == State.RUNNING)
+    _wait(app, lambda: "stopping everything in" in w.clock.text())
+    _wait(app, lambda: w.runner.state == State.IDLE and w.start_btn.isEnabled(), timeout=15)
+    assert questions == []  # no confirmation dialog for the automatic stop
+    assert msgs and msgs[-1][0] == "info", msgs
+    assert w.runner.record.stopped_by == "protocol_complete"
+    assert teensy.received[-1].startswith("s")
+    w.close()

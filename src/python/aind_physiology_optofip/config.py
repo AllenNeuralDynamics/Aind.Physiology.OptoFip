@@ -26,6 +26,8 @@ class TeensySettings(BaseModel):
     line_ending: str = ""
     firmware_version: str  # must match FW_VERSION in the sketch flashed on the Teensy
     block_end_key: str = "del4"
+    complete_text: str = "Protocol completed"  # printed by FW >= 1.3.0 when a finite mode ends on its own
+    auto_stop_delay_s: Optional[float] = 30.0  # stop the whole session this long after that line; null = off
     code_url: str
     code_name: str
     code_version: str = "unversioned"

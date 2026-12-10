@@ -8,6 +8,7 @@
 // 230424 modified for "1cam", image-splitter+Orca-based OphysSensorScreeningRig
 // 251015 refactoring, mode n bug-fix
 // 261207 FW_VERSION reported on every command; trial number settable from serial
+// 261210 v1.3.0: "Protocol completed" printed when a finite mode finishes on its own
 //        ("<key><pulsewidth>,<trials>", e.g. "p15000,40", "n0,20"); mode "z" calib-light loop fix
 // 261208 FW 1.2.0: pulse-train duration settable from serial ("<key><pw>,<trials>,<seconds>")
 //
@@ -40,7 +41,7 @@
 
 // Bump on every change that affects stimulation or timing; it is written into the
 // acquisition metadata, so it must match the .hex flashed on the Teensy.
-const char FW_VERSION[] = "1.2.0";
+const char FW_VERSION[] = "1.3.0";
 
 ///////////////////////////////////////
 
@@ -656,6 +657,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
     
 
@@ -822,6 +825,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
 
 
@@ -1020,6 +1025,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
 
  ////////////////////////////////////////////
@@ -1198,6 +1205,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
 
 
@@ -2026,6 +2035,10 @@ void loop() {
       var1++;
       }    // end of trial loop
 
+      Serial.println("");
+
+      Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
+
       break;
 
     
@@ -2212,6 +2225,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
 
 ////////////////////////////////////////////
@@ -2399,6 +2414,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
     
 ////////////////////////////////////////////     
@@ -2594,6 +2611,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
     
 ////////////////////////////////////////////   
@@ -2768,6 +2787,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
 
 
@@ -2818,6 +2839,8 @@ void loop() {
           } //initial loop
 
      digitalWrite(7,LOW); //Calib light +
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210
 
      ////////////////////////////////////////////
      

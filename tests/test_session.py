@@ -13,9 +13,9 @@ from fakes import FakeTeensy, free_udp_port, make_fake_bonsai
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="fake Bonsai uses a shebang")
 
 
-def _setup(tmp_path, firmware="1.2.0"):
+def _setup(tmp_path, firmware="1.3.0", complete_after=None):
     osc = free_udp_port()
-    teensy = FakeTeensy(firmware=firmware)
+    teensy = FakeTeensy(firmware=firmware, complete_after=complete_after)
     cfg = load_config()
     cfg.data_root = tmp_path / "data"
     cfg.bonsai.executable = make_fake_bonsai(tmp_path, osc)
@@ -92,7 +92,7 @@ def test_full_session(tmp_path):
     assert patches["Patch Cord 1"].channels[0].intended_measurement == "dopamine"
     assert "Patch Cord 0" in stream.active_devices and "Patch Cord 2" not in stream.active_devices
     epoch = acq.stimulus_epochs[0]
-    assert epoch.code.version == "1.2.0"
+    assert epoch.code.version == "1.3.0"
     assert epoch.code.parameters.number_pulse_trains == [20]
     assert [float(d) for d in epoch.code.parameters.pulse_train_duration] == [2.0]
     assert float(epoch.code.parameters.pulse_train_interval) == 28.0
@@ -133,3 +133,42 @@ def test_validation_rejects_bad_forms(tmp_path, bad):
         run.start(_record(**bad))
     assert run.state == State.IDLE
     assert not (cfg.data_root).exists()  # nothing created for an invalid form
+
+
+def test_auto_stop_after_protocol_completed(tmp_path):
+    import time
+
+    cfg, rig, teensy = _setup(tmp_path, complete_after=0.3)
+    cfg.teensy.auto_stop_delay_s = 0.5
+    status = []
+    run = SessionRunner(cfg, rig, on_status=status.append)
+    run.start(_record())
+    assert not run.auto_stop_due
+    deadline = time.monotonic() + 5
+    while not run.auto_stop_due and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert run.auto_stop_due
+    rec = run.record
+    assert rec.protocol_completed is not None
+    assert (run.auto_stop_at - rec.protocol_completed).total_seconds() == pytest.approx(0.5, abs=0.01)
+    assert any("Protocol completed" in m for m in status)
+    run.stop("protocol_complete")
+    path = run.finalize(25.0)
+    assert path.name == "acquisition.json"
+    acq = json.loads(path.read_text())
+    epoch = acq["stimulus_epochs"][0]
+    assert epoch["notes"].startswith("Stopped by protocol_complete")
+    assert epoch["stimulus_end_time"] < acq["acquisition_end_time"]
+
+
+def test_auto_stop_disabled(tmp_path):
+    import time
+
+    cfg, rig, teensy = _setup(tmp_path, complete_after=0.2)
+    cfg.teensy.auto_stop_delay_s = None
+    run = SessionRunner(cfg, rig)
+    run.start(_record())
+    time.sleep(0.8)
+    assert run.record.protocol_completed is not None
+    assert run.auto_stop_at is None and not run.auto_stop_due
+    run.stop()
