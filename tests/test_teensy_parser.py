@@ -208,3 +208,22 @@ def test_firmware_version_and_trial_override_reply():
     o = build_opto_stimulation(_mode("p"), r["params"])
     assert o.number_pulse_trains == [20]
     assert "firmware_version" not in o.other_parameters.model_dump()
+
+
+def test_mode_n_short_trains():
+    from aind_physiology_optofip.teensy_parser import pulses_per_train_n
+
+    assert _mode("n").build_command(None, 8, 0.5) == "n0,8,0.5"
+    assert _mode("n").build_command(None, 8, 0.05) == "n0,8,0.05"
+    f = [1.0, 5.0, 10.0, 20.0, 40.0]
+    # counts checked against the sketch running on the host stub
+    assert pulses_per_train_n(0.5, f) == [1, 3, 5, 10, 20]
+    assert pulses_per_train_n(0.2, f) == [1, 1, 2, 4, 8]
+    assert pulses_per_train_n(0.05, f) == [1, 1, 1, 1, 2]
+    assert pulses_per_train_n(1.0, f) == [1, 5, 10, 20, 40]
+    params = parse_teensy_block(SEQUENCE_N.splitlines())["params"]
+    params["pulse_train_duration"] = 0.5
+    o = build_opto_stimulation(_mode("n"), params)
+    assert "[1, 3, 5, 10, 20]" in o.notes and "not evenly spread" in o.notes
+    params["pulse_train_duration"] = 1.0
+    assert "not evenly" not in build_opto_stimulation(_mode("n"), params).notes

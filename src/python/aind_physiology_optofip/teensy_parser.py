@@ -18,6 +18,7 @@ Both end with "del4", which marks the end of the block.
 from __future__ import annotations
 
 import json
+import math
 import re
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any, Optional
@@ -134,6 +135,13 @@ def trains_per_condition(params: dict[str, Any], mode: "ModeSettings") -> list[i
     return [n]
 
 
+def pulses_per_train_n(duration_s: float, freqs: list) -> list[int]:
+    """Pulses the sketch's mode "n" delivers per train: the train is rounded to 50 ms FIP cycles,
+    each full or partial period starts with one pulse (40 Hz: 2 pulses per cycle)."""
+    cycles = int(float(duration_s) * 20 + 0.5)
+    return [2 * cycles if float(f) > 20 else math.ceil(cycles * float(f) / 20) for f in freqs]
+
+
 def build_opto_stimulation(mode: "ModeSettings", params: dict[str, Any]) -> OptoStimulation:
     """Map Teensy parameters to OptoStimulation (stored in StimulusEpoch.code.parameters)."""
     freqs, durations = _conditions(params, mode)
@@ -152,8 +160,21 @@ def build_opto_stimulation(mode: "ModeSettings", params: dict[str, Any]) -> Opto
         baseline_duration=Decimal(str(params["baseline_duration"])),
         # DAC levels (12-bit, 0-4095), timing delays and mode-specific extras
         other_parameters=GenericModel.model_validate(other) if other else None,
-        notes=f"Teensy command '{mode.command}', OptoTrialN={params['number_pulse_trains']} ({mode.trains_rule})",
+        notes=_notes(mode, params, freqs, durations),
     )
+
+
+def _notes(mode: "ModeSettings", params: dict[str, Any], freqs: list, durations: list) -> str:
+    notes = f"Teensy command '{mode.command}', OptoTrialN={params['number_pulse_trains']} ({mode.trains_rule})"
+    if mode.trains_rule == "each_condition" and len(durations) == 1:
+        d = float(durations[0])
+        pulses = pulses_per_train_n(d, freqs)
+        if any(abs(p - float(f) * d) > 1e-6 for p, f in zip(pulses, freqs)):
+            notes += (
+                f"; train shorter than some pulse periods: pulses per train {pulses} "
+                f"at {[float(f) for f in freqs]} Hz, one pulse at the start of each (partial) period, not evenly spread"
+            )
+    return notes
 
 
 def photometry_exposure_us(params: dict[str, Any]) -> Optional[int]:
