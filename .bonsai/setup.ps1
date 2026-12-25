@@ -21,10 +21,14 @@ try {
             Remove-Item $tempDirectory -Recurse -Force
         }
     }
-    & .\Bonsai.exe --no-editor
-    if ($LASTEXITCODE -ne 0) {
-        throw "Bonsai package restore failed (exit code $LASTEXITCODE)."
+    # Bonsai.exe is a GUI program: PowerShell would not wait for it with "&", so wait explicitly
+    # until the package installation has finished and check its exit code.
+    Write-Host "Installing/restoring Bonsai packages (this can take several minutes the first time)..."
+    $bonsai = Start-Process -FilePath ".\Bonsai.exe" -ArgumentList "--no-editor" -Wait -PassThru
+    if ($bonsai.ExitCode -ne 0) {
+        throw "Bonsai package restore failed (exit code $($bonsai.ExitCode))."
     }
+    Write-Host "Bonsai is ready."
 }
 finally {
     Pop-Location

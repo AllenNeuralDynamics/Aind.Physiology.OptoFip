@@ -2,6 +2,8 @@
 
 2026-12-06: mouse platform Disc -> Tube (as in dynamic foraging rigs), added Teensy,
 fixed device names in the (unused) connections list.
+2026-12-09: bundle patch cord listed as its four branches "Patch Cord 0".."Patch Cord 3"
+(AIND FIP convention); laser fiber connects to Patch Cord 1.
 """
 
 import argparse
@@ -81,13 +83,20 @@ camera_assembly_2 = d.CameraAssembly(
     ),
 )
 
-patch_cord = d.FiberPatchCord(
-    name="Bundle Branching Fiber-optic Patch Cord",
-    manufacturer=d.Organization.DORIC,
-    model="BBP(4)_200/220/900-0.37_Custom_FCM-4xMF1.25",
-    core_diameter=200,
-    numerical_aperture=0.37,
-)
+# One Doric bundle-branching patch cord (BBP(4)) with four branches. Each branch is listed as its
+# own patch cord so that acquisition metadata follows the AIND FIP convention: one PatchCordConfig
+# per "Patch Cord i" with channels "Fiber_i_<Color>". Branch i is imaged as ROI i on the FIP camera.
+patch_cords = [
+    d.FiberPatchCord(
+        name=f"Patch Cord {i}",
+        manufacturer=d.Organization.DORIC,
+        model="BBP(4)_200/220/900-0.37_Custom_FCM-4xMF1.25",
+        core_diameter=200,
+        numerical_aperture=0.37,
+        notes=f"Branch {i} of the Doric bundle-branching patch cord BBP(4); imaged as ROI {i} on the FIP camera",
+    )
+    for i in range(4)
+]
 
 light_source_1 = d.LightEmittingDiode(
     name="565nm LED",
@@ -115,7 +124,7 @@ laser_fiber = d.FiberPatchCord(
     name="473nm Laser fiber",
     manufacturer=d.Organization.OXXIUS,
     model="FC-MM-R50",
-    notes="Multimode fiber from the 473nm laser head; output goes to fiber 1 (0-indexed) of the bundle patch cord",
+    notes="Multimode fiber from the 473nm laser head; output goes to Patch Cord 1 (branch 1 of the bundle patch cord)",
     core_diameter=50,
     numerical_aperture=0.22,
 )
@@ -266,8 +275,7 @@ optical_connections = [
     ),
     Connection(
         source_device="473nm Laser fiber",
-        target_device="Bundle Branching Fiber-optic Patch Cord",
-        target_port="1",
+        target_device="Patch Cord 1",
     ),
 ]
 
@@ -315,13 +323,13 @@ teensy = d.Device(
 instrument = r.Instrument(
     location="428",
     instrument_id="428_9_C_OptoRed_20261205",
-    modification_date=date(2026, 12, 6),
+    modification_date=date(2026, 12, 9),
     modalities=[Modality.FIB],
     coordinate_system=CoordinateSystemLibrary.BREGMA_ARI,
     components=[
         camera_assembly_1,
         camera_assembly_2,
-        patch_cord,
+        *patch_cords,
         light_source_1,
         light_source_2,
         light_source_3,

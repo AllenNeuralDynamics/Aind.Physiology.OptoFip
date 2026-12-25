@@ -7,6 +7,20 @@
 // 230307 modified for OptoStim2 (param flexibility + log in serial)
 // 230424 modified for "1cam", image-splitter+Orca-based OphysSensorScreeningRig
 // 251015 refactoring, mode n bug-fix
+// 261207 FW_VERSION reported on every command; trial number settable from serial
+// 261210 v1.3.0: "Protocol completed" printed when a finite mode finishes on its own
+//        ("<key><pulsewidth>,<trials>", e.g. "p15000,40", "n0,20"); mode "z" calib-light loop fix
+// 261208 FW 1.2.0: pulse-train duration settable from serial ("<key><pw>,<trials>,<seconds>")
+//
+// Serial protocol (from the OptoFip GUI or the serial monitor)
+//   <key>                     e.g. "p"          defaults from this sketch
+//   <key><pulsewidth>         e.g. "p15000"     pulse width in us (0 = default)
+//   <key><pulsewidth>,<N>     e.g. "p0,20"      also overrides OptoTrialN (N > 0)
+//   <key><pw>,<N>,<sec>       e.g. "p0,0,2.0"   also overrides OptoDuration (0 < sec < TrialLength);
+//                                               OptoInterval = TrialLength - OptoDuration, so a trial
+//                                               stays TrialLength long. Ignored by "u" and "w",
+//                                               which sweep their own durations. 0 = default.
+//   s                                           stop (read between trials)
 //
 // Operation Modes
 // t:test-mode for coupling checking, no camera triggering
@@ -22,6 +36,12 @@
 // u:cycle through stim duartions 0.05s, 0.10s, 0.25s, 0.50s, 1.00s, 2.00s (20Hz)
 // w:cycle through stim duartions 0.05s, 0.10s, 0.25s, 0.50s, 1.00s, 2.00s (40Hz), pulsewidth will be 1ms fixed
 // z:system sensitivity calibration 10s baseline / 10s with calibrated light
+
+///////////////////////////////////////
+
+// Bump on every change that affects stimulation or timing; it is written into the
+// acquisition metadata, so it must match the .hex flashed on the Teensy.
+const char FW_VERSION[] = "1.3.0";
 
 ///////////////////////////////////////
 
@@ -114,6 +134,40 @@ void loop() {
     char key = Serial.read();
     Serial.write( key );
     int value = Serial.parseInt(); // read the integer value (if provided)            
+    int trialN = 0;                // optional ",<trials>" after the pulse width
+    if (Serial.peek() == ',') {
+      Serial.read();
+      trialN = Serial.parseInt();
+    }
+    if (trialN > 0) {
+      OptoTrialN = trialN;
+    }
+    float durationS = 0;           // optional ",<seconds>" after the trial number
+    if (Serial.peek() == ',') {
+      Serial.read();
+      durationS = Serial.parseFloat();
+    }
+    bool durationSet = durationS > 0 && durationS < TrialLength && key != 'u' && key != 'w';
+    if (durationSet) {
+      OptoDuration = durationS;
+      OptoInterval = TrialLength - OptoDuration;
+    }
+    if (isAlpha(key)) {
+      Serial.println("");
+      Serial.print("firmware_version: ");
+      Serial.println(FW_VERSION);
+      if (trialN > 0) {
+        Serial.print("Received trial number ");
+        Serial.println(trialN);
+      }
+      if (durationSet) {
+        Serial.print("Received stim duration ");
+        Serial.println(OptoDuration);
+      } else if (durationS != 0) {
+        Serial.print("Received stim duration ignored: ");
+        Serial.println(durationS);
+      }
+    }
 
     // switch based on "key"
     switch( key ) {
@@ -603,6 +657,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
     
 
@@ -769,6 +825,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
 
 
@@ -967,12 +1025,16 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
 
  ////////////////////////////////////////////
       case 'm':
 
-      OptoTrialN = 25;
+      if (trialN <= 0) {
+        OptoTrialN = 25;  // default for mode "m"; override with "m<pw>,<N>"
+      }
 
         if (value == 0) {
           Serial.println("");
@@ -1143,6 +1205,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
 
 
@@ -1971,6 +2035,10 @@ void loop() {
       var1++;
       }    // end of trial loop
 
+      Serial.println("");
+
+      Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
+
       break;
 
     
@@ -2157,6 +2225,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
 
 ////////////////////////////////////////////
@@ -2344,6 +2414,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
     
 ////////////////////////////////////////////     
@@ -2539,6 +2611,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
     
 ////////////////////////////////////////////   
@@ -2713,6 +2787,8 @@ void loop() {
      
      var1++;
      }    //Stim+Baseline Loop Trials
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210: natural end of protocol (not sent on manual stop)
      break;
 
 
@@ -2749,6 +2825,7 @@ void loop() {
           
       digitalWrite(7,HIGH); //Calib light +
       
+      var = 0;  // 261207 fix: without this reset the calib-light loop was skipped
       while(var < 600){        //initial loop (no excitation; Calib light +;)
           // without Calb Stim
           delayMicroseconds(del3);
@@ -2762,6 +2839,8 @@ void loop() {
           } //initial loop
 
      digitalWrite(7,LOW); //Calib light +
+     Serial.println("");
+     Serial.println("Protocol completed");  // 261210
 
      ////////////////////////////////////////////
      
